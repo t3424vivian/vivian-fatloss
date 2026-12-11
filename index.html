@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Vivi DIET" />
+  <meta name="apple-mobile-web-app-title" content="Vivi DIET 🐾" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#FAF6F0" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" sizes="1024x1024" href="./icon.png" />
-  <title>Vivi DIET · 璇璇減脂決策 App</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Vivi DIET 🐾 減脂決策 App","short_name":"Vivi DIET","start_url":"https://t3424vivian.github.io/vivian-fatloss/","display":"standalone","background_color":"#FAF6F0","theme_color":"#FAF6F0","icons":[{"src":"https://t3424vivian.github.io/vivian-fatloss/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"https://t3424vivian.github.io/vivian-fatloss/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"https://t3424vivian.github.io/vivian-fatloss/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}' />
+  <title>Vivi DIET 🐾 · 璇璇減脂決策 App</title>
   <style>
     /* ==================== DESIGN TOKENS (WARM MILK-TEA) ==================== */
     :root {
@@ -84,6 +86,24 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-pill);
+      background: var(--bg-cream);
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .brand-logo { width: 58px; height: 58px; border-radius: 16px; }
     }
     .eyebrow {
       font-size: 11px;
@@ -639,12 +659,15 @@
     <!-- ==================== HEADER ==================== -->
     <header class="header">
       <div class="header-top">
-        <div>
-          <div class="eyebrow">FAT-LOSS CLOUD APP · SUPABASE EDITION</div>
-          <h1 class="title">璇璇 (Vivian) 減脂決策 App</h1>
-          <p class="subtitle">
-            目標藍圖：<strong>1/31 61.0kg</strong> → <strong>3/31 59.5kg</strong> → <strong style="color: var(--green);">5/30 58.0kg</strong>｜基準 1,400 kcal / 蛋白 105g / 脂肪 ≤45g
-          </p>
+        <div class="brand-wrap">
+          <img src="./icon-192.png" alt="Vivi DIET Logo" class="brand-logo" onerror="this.style.display='none'" />
+          <div>
+            <div class="eyebrow">VIVIAN FAT-LOSS CLOUD APP · SUPABASE EDITION</div>
+            <h1 class="title">Vivi DIET 🐾</h1>
+            <p class="subtitle">
+              目標藍圖：<strong>1/31 61.0kg</strong> → <strong>3/31 59.5kg</strong> → <strong style="color: var(--green);">5/30 58.0kg</strong>｜基準 1,400 kcal / 蛋白 105g / 脂肪 ≤45g
+            </p>
+          </div>
         </div>
         <div class="header-actions">
           <button type="button" id="btn-sync-now" class="cloud-btn" style="display: none;" title="從 Supabase 重新讀取最新資料">🔄 同步</button>
@@ -1001,7 +1024,7 @@
     </section>
 
     <footer class="footer">
-      璇璇 (Vivian) 減脂決策 App · 支援 Supabase 雲端同步與 LINE 拍照自動記帳
+      Vivi DIET 🐾 · 璇璇減脂決策 App · 支援 Supabase 雲端同步與 LINE 拍照自動記帳
     </footer>
   </div>
 
