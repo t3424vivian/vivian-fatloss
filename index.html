@@ -576,6 +576,20 @@
     .modal-field { margin-bottom: 12px; }
     .modal-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .modal-error {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: #A84F2A;
+      font-size: 12px;
+      font-weight: 700;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .modal-error.show { display: block; }
 
     /* ==================== TOAST ==================== */
     .toast {
@@ -596,7 +610,7 @@
   <!-- ==================== CLOUD SETTINGS MODAL ==================== -->
   <div id="cloud-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
     <div class="modal-card">
-      <h2 id="cloud-modal-title" class="modal-title">☁️ Supabase 雲端連線設定</h2>
+      <h2 id="cloud-modal-title" class="modal-title">☁️ Supabase 雲端連線設定 <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.2</span></h2>
       <p class="modal-desc">
         貼上你在 Supabase → Project Settings → API 取得的 <strong>Project URL</strong> 與 <strong>anon / public key</strong>。金鑰只會安全保存在你這支手機／電腦的瀏覽器裡，不會上傳到公開網頁。
       </p>
@@ -609,6 +623,7 @@
           <label for="sb-key-input">anon / public (Publishable) key</label>
           <input type="password" id="sb-key-input" class="input-field" placeholder="貼上那一長串金鑰" required />
         </div>
+        <div id="cloud-error-box" class="modal-error"></div>
         <div class="modal-actions">
           <button type="button" id="btn-cloud-disconnect" class="btn-secondary" style="margin-right: auto; color: var(--warn);">中斷連線</button>
           <button type="button" id="btn-cloud-cancel" class="btn-secondary">取消</button>
@@ -1115,17 +1130,18 @@
 
       /* ---------- 4. SUPABASE REST CLIENT (ZERO CDN) ---------- */
       function getSbBase() {
-        return appState.sbUrl.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+        return appState.sbUrl.replace(/\s+/g, '').replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
       }
 
       function getSbHeaders(extra = {}) {
+        const cleanKey = (appState.sbKey || '').replace(/\s+/g, '');
         const headers = {
-          'apikey': appState.sbKey,
+          'apikey': cleanKey,
           'Content-Type': 'application/json'
         };
         // 新版 sb_publishable_ 金鑰不是 JWT，僅需帶入 apikey；舊版 eyJ... 金鑰才需帶 Authorization
-        if (appState.sbKey && !appState.sbKey.startsWith('sb_publishable_')) {
-          headers['Authorization'] = 'Bearer ' + appState.sbKey;
+        if (cleanKey && !cleanKey.startsWith('sb_publishable_')) {
+          headers['Authorization'] = 'Bearer ' + cleanKey;
         }
         return Object.assign(headers, extra);
       }
@@ -1137,7 +1153,11 @@
           fetch(`${base}/rest/v1/meals?order=created_at.asc`, { headers: getSbHeaders() })
         ]);
         if (!logsRes.ok || !mealsRes.ok) {
-          throw new Error(`連線失敗 (${logsRes.status}/${mealsRes.status})，請檢查 Project URL 或 API Key`);
+          let detail = '';
+          try {
+            detail = !logsRes.ok ? await logsRes.text() : await mealsRes.text();
+          } catch (e) {}
+          throw new Error(`HTTP ${logsRes.status}/${mealsRes.status}｜${detail.slice(0, 140) || '請檢查 URL 或金鑰'}`);
         }
         const logsArr = await logsRes.json();
         const mealsArr = await mealsRes.json();
@@ -2015,9 +2035,12 @@
 
         // Cloud Settings Modal
         const modal = document.getElementById('cloud-modal');
+        const errBox = document.getElementById('cloud-error-box');
         document.getElementById('btn-open-cloud').addEventListener('click', () => {
           document.getElementById('sb-url-input').value = appState.sbUrl;
           document.getElementById('sb-key-input').value = appState.sbKey;
+          errBox.classList.remove('show');
+          errBox.textContent = '';
           modal.classList.add('open');
         });
         document.getElementById('btn-cloud-cancel').addEventListener('click', () => modal.classList.remove('open'));
@@ -2038,10 +2061,12 @@
 
         document.getElementById('cloud-form').addEventListener('submit', async e => {
           e.preventDefault();
-          const url = document.getElementById('sb-url-input').value.trim();
-          const key = document.getElementById('sb-key-input').value.trim();
+          const url = document.getElementById('sb-url-input').value.replace(/\s+/g, '');
+          const key = document.getElementById('sb-key-input').value.replace(/\s+/g, '');
           if (!url || !key) return;
 
+          errBox.classList.remove('show');
+          errBox.textContent = '';
           appState.sbUrl = url;
           appState.sbKey = key;
           try {
@@ -2056,7 +2081,9 @@
             showToast('🎉 Supabase 雲端連線成功！');
           } catch (err) {
             appState.isCloud = false;
-            showToast('❌ ' + err.message);
+            errBox.textContent = '❌ 連線失敗：' + err.message;
+            errBox.classList.add('show');
+            showToast('❌ 連線失敗，請看視窗紅字');
           }
         });
 
