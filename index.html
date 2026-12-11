@@ -1114,22 +1114,30 @@
       }
 
       /* ---------- 4. SUPABASE REST CLIENT (ZERO CDN) ---------- */
+      function getSbBase() {
+        return appState.sbUrl.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+      }
+
       function getSbHeaders(extra = {}) {
-        return Object.assign({
+        const headers = {
           'apikey': appState.sbKey,
-          'Authorization': 'Bearer ' + appState.sbKey,
           'Content-Type': 'application/json'
-        }, extra);
+        };
+        // 新版 sb_publishable_ 金鑰不是 JWT，僅需帶入 apikey；舊版 eyJ... 金鑰才需帶 Authorization
+        if (appState.sbKey && !appState.sbKey.startsWith('sb_publishable_')) {
+          headers['Authorization'] = 'Bearer ' + appState.sbKey;
+        }
+        return Object.assign(headers, extra);
       }
 
       async function sbFetchAll() {
-        const base = appState.sbUrl.replace(/\/+$/, '');
+        const base = getSbBase();
         const [logsRes, mealsRes] = await Promise.all([
           fetch(`${base}/rest/v1/daily_logs?order=log_date.desc&limit=30`, { headers: getSbHeaders() }),
           fetch(`${base}/rest/v1/meals?order=created_at.asc`, { headers: getSbHeaders() })
         ]);
         if (!logsRes.ok || !mealsRes.ok) {
-          throw new Error('連線失敗，請檢查 Project URL 或 API Key 是否正確');
+          throw new Error(`連線失敗 (${logsRes.status}/${mealsRes.status})，請檢查 Project URL 或 API Key`);
         }
         const logsArr = await logsRes.json();
         const mealsArr = await mealsRes.json();
@@ -1145,7 +1153,7 @@
           saveLocalFallback();
           return;
         }
-        const base = appState.sbUrl.replace(/\/+$/, '');
+        const base = getSbBase();
         const res = await fetch(`${base}/rest/v1/daily_logs?on_conflict=log_date`, {
           method: 'POST',
           headers: getSbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=representation' }),
@@ -1174,7 +1182,7 @@
           return localMeal;
         }
 
-        const base = appState.sbUrl.replace(/\/+$/, '');
+        const base = getSbBase();
         const res = await fetch(`${base}/rest/v1/meals`, {
           method: 'POST',
           headers: getSbHeaders({ 'Prefer': 'return=representation' }),
@@ -1193,7 +1201,7 @@
           saveLocalFallback();
           return;
         }
-        const base = appState.sbUrl.replace(/\/+$/, '');
+        const base = getSbBase();
         const res = await fetch(`${base}/rest/v1/meals?id=eq.${encodeURIComponent(mealId)}`, {
           method: 'DELETE',
           headers: getSbHeaders()
