@@ -572,6 +572,54 @@
     .meal-opt-title { font-size: 13px; font-weight: 800; color: var(--text-main); }
     .meal-opt-macros { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 700; padding-top: 8px; border-top: 1px solid rgba(140, 109, 83, 0.12); }
 
+    /* ==================== FRIDGE INVENTORY CHIPS ==================== */
+    .fridge-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFD 100%);
+      border-color: var(--water-border);
+    }
+    .fridge-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .fridge-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fridge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--green-border);
+      background: var(--green-soft);
+      color: var(--green);
+      transition: all 0.15s ease;
+    }
+    .fridge-chip.out-stock {
+      background: var(--bg-soft);
+      border-color: var(--border-soft);
+      color: var(--text-muted);
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+    .fridge-chip-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 10px;
+      color: inherit;
+      opacity: 0.65;
+    }
+    .fridge-chip-del:hover { background: rgba(0, 0, 0, 0.08); opacity: 1; }
+
     /* ==================== TAB 3: MILESTONES ==================== */
     .milestone-track { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
     @media (min-width: 720px) { .milestone-track { grid-template-columns: repeat(4, 1fr); } }
@@ -632,7 +680,7 @@
   <!-- ==================== CLOUD SETTINGS MODAL ==================== -->
   <div id="cloud-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
     <div class="modal-card">
-      <h2 id="cloud-modal-title" class="modal-title">☁️ Supabase 雲端連線設定 <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.2</span></h2>
+      <h2 id="cloud-modal-title" class="modal-title">☁️ Supabase 雲端連線設定 <span style="font-size:11px; color:var(--text-muted); font-weight:700;">v2.3</span></h2>
       <p class="modal-desc">
         貼上你在 Supabase → Project Settings → API 取得的 <strong>Project URL</strong> 與 <strong>anon / public key</strong>。金鑰只會安全保存在你這支手機／電腦的瀏覽器裡，不會上傳到公開網頁。
       </p>
@@ -683,7 +731,7 @@
           <span>📊</span><span>每日紀錄與打卡</span>
         </button>
         <button type="button" class="tab-btn" data-tab="tab-planner">
-          <span>⚡</span><span>互動組餐試算</span>
+          <span>🧊</span><span>冰箱與組餐</span>
         </button>
         <button type="button" class="tab-btn" data-tab="tab-trend">
           <span>📈</span><span>多日趨勢藍圖</span>
@@ -940,6 +988,22 @@
         </div>
       </div>
 
+      <!-- Weekly Fridge Inventory Card (Synced with LINE Bot) -->
+      <div class="card fridge-card">
+        <div class="card-header" style="margin-bottom: 10px;">
+          <div>
+            <h3 class="card-title">🧊 本週冰箱食材庫（與 LINE 清冰箱推薦同步）</h3>
+            <p class="card-sub">點一下標籤可切換「還有／用完了」，在 LINE 按「💡 清冰箱推薦」會優先用綠色現有食材幫你配晚餐！</p>
+          </div>
+          <span id="fridge-count-chip" class="chip chip-water">0 樣現有</span>
+        </div>
+        <form id="fridge-add-form" class="fridge-add-row">
+          <input type="text" id="fridge-input" class="input-field" placeholder="輸入採買食材，可用頓號一次加多樣（例：鮭魚、板豆腐、菠菜）" />
+          <button type="submit" class="btn-primary" style="white-space: nowrap;">＋補貨</button>
+        </form>
+        <div id="fridge-chip-list" class="fridge-chip-list"></div>
+      </div>
+
       <div class="card">
         <div class="card-header"><h3 class="card-title">🍱 午餐選項（公司自助餐／外食）</h3></div>
         <div id="planner-lunch" class="meal-cards-grid"></div>
@@ -1074,6 +1138,15 @@
           { id: 24, log_date: '2026-12-10', category: '🌙 晚餐', description: '排骨玉米湯半碗（玉米 1/4 根＋少量排骨肉）', kcal: 90, protein: 5.0, carbs: 7.0, fat: 4.5, source: 'web' },
           { id: 25, log_date: '2026-12-11', category: '☀️ 早餐', description: '雜糧吐司（1 片）＋煎蛋＋起司 1 片', kcal: 300, protein: 14.5, carbs: 24.0, fat: 15.0, source: 'web' },
           { id: 26, log_date: '2026-12-11', category: '☀️ 早餐', description: 'MARS 戰神乳清・鴛鴦奶茶 1 包', kcal: 140, protein: 26.0, carbs: 5.0, fat: 1.5, source: 'web' }
+        ],
+        fridgeItems: [
+          { id: 1, name: '水煮鮪魚罐頭', in_stock: true },
+          { id: 2, name: '雞里肌', in_stock: true },
+          { id: 3, name: '雞蛋', in_stock: true },
+          { id: 4, name: '無糖優格', in_stock: true },
+          { id: 5, name: '小黃瓜', in_stock: true },
+          { id: 6, name: '無糖豆漿', in_stock: true },
+          { id: 7, name: 'MARS 乳清', in_stock: true }
         ]
       };
 
@@ -1122,6 +1195,7 @@
         activeDate: getTodayStr(),
         dailyLogs: {},   // map: log_date -> row
         meals: [],       // array of meal rows
+        fridgeItems: [], // array of fridge_items rows
         selectedPlannerIds: {}
       };
 
@@ -1173,9 +1247,10 @@
 
       async function sbFetchAll() {
         const base = getSbBase();
-        const [logsRes, mealsRes] = await Promise.all([
+        const [logsRes, mealsRes, fridgeRes] = await Promise.all([
           fetch(`${base}/rest/v1/daily_logs?order=log_date.desc&limit=30`, { headers: getSbHeaders() }),
-          fetch(`${base}/rest/v1/meals?order=created_at.asc`, { headers: getSbHeaders() })
+          fetch(`${base}/rest/v1/meals?order=created_at.asc`, { headers: getSbHeaders() }),
+          fetch(`${base}/rest/v1/fridge_items?order=in_stock.desc,updated_at.desc`, { headers: getSbHeaders() }).catch(() => null)
         ]);
         if (!logsRes.ok || !mealsRes.ok) {
           let detail = '';
@@ -1191,9 +1266,14 @@
         logsArr.forEach(r => { map[r.log_date] = r; });
         appState.dailyLogs = map;
         appState.meals = mealsArr;
+        if (fridgeRes && fridgeRes.ok) {
+          appState.fridgeItems = await fridgeRes.json();
+        }
       }
 
-      async function sbUpsertDailyLog(row) {
+      async function sbUpsertDailyLog(log) {
+        log.updated_at = new Date().toISOString();
+        appState.dailyLogs[log.log_date] = log;
         if (!appState.isCloud) {
           saveLocalFallback();
           return;
@@ -1201,41 +1281,41 @@
         const base = getSbBase();
         const res = await fetch(`${base}/rest/v1/daily_logs?on_conflict=log_date`, {
           method: 'POST',
-          headers: getSbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+          headers: getSbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
           body: JSON.stringify({
-            log_date: row.log_date,
-            weight: row.weight !== '' && row.weight !== null ? Number(row.weight) : null,
-            water_ml: Number(row.water_ml) || 0,
-            steps: Number(row.steps) || 0,
-            workout_note: row.workout_note || '',
-            habits: row.habits || {},
-            updated_at: new Date().toISOString()
+            log_date: log.log_date,
+            weight: log.weight !== undefined && log.weight !== '' ? log.weight : null,
+            water_ml: Number(log.water_ml) || 0,
+            steps: Number(log.steps) || 0,
+            workout_note: log.workout_note || '',
+            habits: log.habits || {},
+            updated_at: log.updated_at
           })
         });
-        if (!res.ok) throw new Error('雲端儲存 daily_logs 失敗');
+        if (!res.ok) throw new Error('雲端儲存每日紀錄失敗');
       }
 
-      async function sbInsertMeal(mealObj) {
-        // Ensure parent daily_log exists first (FK requirement)
-        const logRow = ensureDateExists(mealObj.log_date);
-        await sbUpsertDailyLog(logRow);
-
+      async function sbInsertMeal(meal) {
+        const log = ensureDateExists(meal.log_date);
         if (!appState.isCloud) {
-          const localMeal = Object.assign({ id: Date.now() }, mealObj);
+          const localMeal = Object.assign({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            created_at: new Date().toISOString()
+          }, meal);
           appState.meals.push(localMeal);
           saveLocalFallback();
           return localMeal;
         }
-
+        await sbUpsertDailyLog(log);
         const base = getSbBase();
         const res = await fetch(`${base}/rest/v1/meals`, {
           method: 'POST',
           headers: getSbHeaders({ 'Prefer': 'return=representation' }),
-          body: JSON.stringify(mealObj)
+          body: JSON.stringify(meal)
         });
         if (!res.ok) throw new Error('雲端新增餐點失敗');
-        const inserted = await res.json();
-        const saved = Array.isArray(inserted) ? inserted[0] : inserted;
+        const rows = await res.json();
+        const saved = (Array.isArray(rows) && rows.length > 0) ? rows[0] : meal;
         appState.meals.push(saved);
         return saved;
       }
@@ -1254,6 +1334,67 @@
         if (!res.ok) throw new Error('雲端刪除餐點失敗');
       }
 
+      async function sbUpsertFridgeNames(names) {
+        const cleanNames = names.map(n => n.trim()).filter(Boolean);
+        if (!cleanNames.length) return;
+        const now = new Date().toISOString();
+
+        if (!appState.isCloud) {
+          cleanNames.forEach(name => {
+            const exist = appState.fridgeItems.find(it => it.name === name);
+            if (exist) { exist.in_stock = true; exist.updated_at = now; }
+            else appState.fridgeItems.unshift({ id: Date.now() + Math.random(), name, in_stock: true, updated_at: now });
+          });
+          saveLocalFallback();
+          return;
+        }
+
+        const base = getSbBase();
+        const payload = cleanNames.map(name => ({ name, in_stock: true, updated_at: now }));
+        const res = await fetch(`${base}/rest/v1/fridge_items?on_conflict=name`, {
+          method: 'POST',
+          headers: getSbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('請先在 Supabase 執行 fridge_items 建表 SQL');
+        const saved = await res.json();
+        saved.forEach(row => {
+          const idx = appState.fridgeItems.findIndex(it => it.name === row.name);
+          if (idx > -1) appState.fridgeItems[idx] = row;
+          else appState.fridgeItems.unshift(row);
+        });
+      }
+
+      async function sbToggleFridgeItem(item) {
+        item.in_stock = !item.in_stock;
+        item.updated_at = new Date().toISOString();
+        if (!appState.isCloud) {
+          saveLocalFallback();
+          return;
+        }
+        const base = getSbBase();
+        const res = await fetch(`${base}/rest/v1/fridge_items?id=eq.${encodeURIComponent(item.id)}`, {
+          method: 'PATCH',
+          headers: getSbHeaders(),
+          body: JSON.stringify({ in_stock: item.in_stock, updated_at: item.updated_at })
+        });
+        if (!res.ok) throw new Error('更新冰箱狀態失敗');
+      }
+
+      async function sbDeleteFridgeItem(itemId) {
+        appState.fridgeItems = appState.fridgeItems.filter(it => String(it.id) !== String(itemId));
+        if (!appState.isCloud) {
+          saveLocalFallback();
+          return;
+        }
+        const base = getSbBase();
+        const res = await fetch(`${base}/rest/v1/fridge_items?id=eq.${encodeURIComponent(itemId)}`, {
+          method: 'DELETE',
+          headers: getSbHeaders()
+        });
+        if (!res.ok) throw new Error('刪除冰箱食材失敗');
+      }
+
       /* ---------- 5. LOCAL FALLBACK STORAGE ---------- */
       function loadLocalFallback() {
         try {
@@ -1262,22 +1403,26 @@
             const parsed = JSON.parse(raw);
             appState.dailyLogs = parsed.dailyLogs || JSON.parse(JSON.stringify(DEFAULT_LOCAL_DATA.dailyLogs));
             appState.meals = parsed.meals || JSON.parse(JSON.stringify(DEFAULT_LOCAL_DATA.meals));
+            appState.fridgeItems = parsed.fridgeItems || JSON.parse(JSON.stringify(DEFAULT_LOCAL_DATA.fridgeItems));
             return;
           }
         } catch (e) {}
         appState.dailyLogs = JSON.parse(JSON.stringify(DEFAULT_LOCAL_DATA.dailyLogs));
         appState.meals = JSON.parse(JSON.stringify(DEFAULT_LOCAL_DATA.meals));
+        appState.fridgeItems = JSON.parse(JSON.stringify(DEFAULT_LOCAL_DATA.fridgeItems));
       }
 
       function saveLocalFallback() {
         try {
           localStorage.setItem(LS_LOCAL_DB, JSON.stringify({
             dailyLogs: appState.dailyLogs,
-            meals: appState.meals
+            meals: appState.meals,
+            fridgeItems: appState.fridgeItems
           }));
         } catch (e) {}
       }
 
+      /* ---------- 6. COMPUTED STATE & UI HELPERS ---------- */
       function ensureDateExists(dateStr) {
         if (!appState.dailyLogs[dateStr]) {
           appState.dailyLogs[dateStr] = {
@@ -1286,7 +1431,7 @@
             water_ml: 0,
             steps: 0,
             workout_note: '',
-            habits: { weighIn: false, water2200: false, walk: false, supplements: false, nocarbDinner: false }
+            habits: {}
           };
         }
         return appState.dailyLogs[dateStr];
@@ -1296,18 +1441,16 @@
         const log = ensureDateExists(dateStr);
         const dayMeals = appState.meals.filter(m => m.log_date === dateStr);
         let kcal = 0, p = 0, c = 0, f = 0, dayCarbs = 0;
-
         dayMeals.forEach(m => {
           kcal += Number(m.kcal) || 0;
           p += Number(m.protein) || 0;
           c += Number(m.carbs) || 0;
           f += Number(m.fat) || 0;
           const cat = m.category || '';
-          if (cat.indexOf('晚餐') === -1 && cat.indexOf('睡前') === -1) {
+          if (cat.indexOf('晚') === -1 && cat.indexOf('睡前') === -1) {
             dayCarbs += Number(m.carbs) || 0;
           }
         });
-
         return {
           log,
           meals: dayMeals,
@@ -1321,39 +1464,44 @@
         };
       }
 
-      /* ---------- 6. CLOUD STATUS UI ---------- */
       function updateCloudUI() {
-        const btn = document.getElementById('btn-open-cloud');
+        const openBtn = document.getElementById('btn-open-cloud');
         const syncBtn = document.getElementById('btn-sync-now');
-        const chip = document.getElementById('sync-status-chip');
+        const statusChip = document.getElementById('sync-status-chip');
         if (appState.isCloud) {
-          btn.classList.add('connected');
-          btn.textContent = '☁️ Supabase 已連線';
+          openBtn.textContent = '☁️ 已連線 Supabase';
+          openBtn.classList.add('connected');
           syncBtn.style.display = 'inline-flex';
-          chip.className = 'chip chip-green';
-          chip.textContent = '☁️ 雲端即時同步中';
+          if (statusChip) {
+            statusChip.textContent = '☁️ 雲端即時同步中';
+            statusChip.className = 'chip chip-green';
+          }
         } else {
-          btn.classList.remove('connected');
-          btn.textContent = '☁️ 連接 Supabase 雲端';
+          openBtn.textContent = '☁️ 連接 Supabase 雲端';
+          openBtn.classList.remove('connected');
           syncBtn.style.display = 'none';
-          chip.className = 'chip chip-soft';
-          chip.textContent = '本機預覽模式';
+          if (statusChip) {
+            statusChip.textContent = '本機離線模式';
+            statusChip.className = 'chip chip-soft';
+          }
         }
       }
 
-      /* ---------- 7. RENDER TAB 1 ---------- */
+      /* ---------- 7. TAB 1: DAILY DASHBOARD ---------- */
       function renderDateBar() {
         const today = getTodayStr();
-        const datesSet = new Set(Object.keys(appState.dailyLogs));
-        datesSet.add(today);
-        datesSet.add(appState.activeDate);
+        ensureDateExists(today);
+        ensureDateExists(appState.activeDate);
 
-        const sortedDates = Array.from(datesSet).sort((a, b) => b.localeCompare(a)).slice(0, 7);
+        const dates = Object.keys(appState.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, 7);
+        if (dates.indexOf(appState.activeDate) === -1) {
+          dates.unshift(appState.activeDate);
+        }
+
         const chipsEl = document.getElementById('date-chips');
-        chipsEl.innerHTML = sortedDates.map(d => {
-          const isToday = d === today;
-          const isActive = d === appState.activeDate;
-          return `<button type="button" class="date-chip-btn ${isActive ? 'active' : ''}" data-pick-date="${d}">${formatShortDate(d)}${isToday ? ' · 今天' : ''}</button>`;
+        chipsEl.innerHTML = dates.map(d => {
+          const label = d === today ? `${formatShortDate(d)} · 今天` : formatShortDate(d);
+          return `<button type="button" class="date-chip-btn ${d === appState.activeDate ? 'active' : ''}" data-pick-date="${d}">${label}</button>`;
         }).join('');
 
         chipsEl.querySelectorAll('[data-pick-date]').forEach(btn => {
@@ -1363,7 +1511,8 @@
           });
         });
 
-        document.getElementById('date-picker').value = appState.activeDate;
+        const picker = document.getElementById('date-picker');
+        if (picker) picker.value = appState.activeDate;
       }
 
       function renderDailyTab() {
@@ -1714,6 +1863,54 @@
         fBar.className = 'progress-fill ' + (fDiff >= 0 ? 'fill-primary' : 'fill-warn');
 
         document.getElementById('planner-dinner-alert').classList.toggle('show', dayCarbs >= 95);
+        renderFridge();
+      }
+
+      function renderFridge() {
+        const listEl = document.getElementById('fridge-chip-list');
+        const countEl = document.getElementById('fridge-count-chip');
+        if (!listEl) return;
+
+        const sorted = appState.fridgeItems.slice().sort((a, b) => Number(b.in_stock) - Number(a.in_stock));
+        const inStockCount = sorted.filter(it => it.in_stock).length;
+        if (countEl) countEl.textContent = `${inStockCount} 樣現有`;
+
+        if (sorted.length === 0) {
+          listEl.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">目前冰箱是空的，從上方輸入食材或在 LINE 打「冰箱 鮭魚、菠菜」就能自動同步！</span>';
+          return;
+        }
+
+        listEl.innerHTML = sorted.map(it => `
+          <span class="fridge-chip ${it.in_stock ? '' : 'out-stock'}" data-fridge-toggle="${it.id}" style="cursor:pointer;">
+            <span>${it.in_stock ? '✓' : '○'} ${it.name}</span>
+            <button type="button" class="fridge-chip-del" data-fridge-del="${it.id}" title="永久移除">✕</button>
+          </span>`).join('');
+
+        listEl.querySelectorAll('[data-fridge-toggle]').forEach(chip => {
+          chip.addEventListener('click', async e => {
+            if (e.target.closest('[data-fridge-del]')) return;
+            const id = chip.getAttribute('data-fridge-toggle');
+            const item = appState.fridgeItems.find(x => String(x.id) === String(id));
+            if (!item) return;
+            try {
+              await sbToggleFridgeItem(item);
+              renderFridge();
+              showToast(item.in_stock ? `🧊「${item.name}」標記為還有` : `✅「${item.name}」標記為用完了`);
+            } catch (err) { showToast('⚠️ ' + err.message); }
+          });
+        });
+
+        listEl.querySelectorAll('[data-fridge-del]').forEach(btn => {
+          btn.addEventListener('click', async e => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-fridge-del');
+            try {
+              await sbDeleteFridgeItem(id);
+              renderFridge();
+              showToast('🗑️ 已移除食材');
+            } catch (err) { showToast('⚠️ ' + err.message); }
+          });
+        });
       }
 
       /* ---------- 11. TAB 3: DYNAMIC TREND CHARTS & TABLE ---------- */
@@ -2057,6 +2254,23 @@
           renderPlanner();
           showToast('🔄 已重設模擬選項');
         });
+
+        // Fridge Quick Add
+        const fridgeForm = document.getElementById('fridge-add-form');
+        if (fridgeForm) {
+          fridgeForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const input = document.getElementById('fridge-input');
+            const names = (input.value || '').split(/[,，、\s/＋+]+/).map(s => s.trim()).filter(Boolean);
+            if (!names.length) return;
+            try {
+              await sbUpsertFridgeNames(names);
+              input.value = '';
+              renderFridge();
+              showToast(`🧊 已補貨 ${names.length} 樣食材！`);
+            } catch (err) { showToast('⚠️ ' + err.message); }
+          });
+        }
 
         // Cloud Settings Modal
         const modal = document.getElementById('cloud-modal');
