@@ -1065,6 +1065,7 @@
             <h2 class="card-title">雲端歷史紀錄明細表</h2>
             <p class="card-sub">點擊任一列可快速切換到該日檢視或編輯</p>
           </div>
+          <button type="button" id="btn-copy-weekly" class="btn-primary">📋 一鍵複製近 7 日紀錄（做週報）</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -2246,6 +2247,30 @@
           const txt = `${formatShortDate(appState.activeDate)} 結算｜體重 ${rec.log.weight ?? '--'}kg｜熱量 ${rec.totals.kcal} kcal｜蛋白 ${rec.totals.p}g｜喝水 ${rec.log.water_ml || 0}ml｜步數 ${rec.log.steps || 0}步`;
           copyText(txt, '💬 已複製今日純文字摘要！');
         });
+
+        // One-Click Copy Recent 7 Days for Gemini Monday Weekly Summary
+        const btnWeekly = document.getElementById('btn-copy-weekly');
+        if (btnWeekly) {
+          btnWeekly.addEventListener('click', () => {
+            const recentDates = Object.keys(appState.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, 7).reverse();
+            if (!recentDates.length) {
+              showToast('⚠️ 目前還沒有歷史紀錄喔！');
+              return;
+            }
+            const lines = ['【Vivi DIET 🐾 近 7 日減脂紀錄（請幫我做每週一週報分析）】'];
+            recentDates.forEach(d => {
+              const rec = getComputedDay(d);
+              const wStr = (rec.log.weight !== null && !isNaN(Number(rec.log.weight))) ? Number(rec.log.weight).toFixed(1) + 'kg' : '未量';
+              const mealBrief = rec.meals.map(m => `${m.category}${m.description}(${m.kcal})`).join('、') || '無紀錄';
+              const wk = rec.log.workout_note ? `｜運動:${rec.log.workout_note}` : '';
+              lines.push(`• ${d}｜體重 ${wStr}｜熱量 ${rec.totals.kcal} kcal｜蛋白 ${rec.totals.p}g｜碳水 ${rec.totals.c}g｜脂肪 ${rec.totals.f}g｜水 ${rec.log.water_ml || 0}ml｜步數 ${rec.log.steps || 0}${wk}`);
+              lines.push(`  飲食：${mealBrief}`);
+            });
+            const inStock = appState.fridgeItems.filter(it => it.in_stock).map(it => it.name);
+            if (inStock.length) lines.push(`\n🧊 目前冰箱現有食材：${inStock.join('、')}`);
+            copyText(lines.join('\n'), '📋 已複製近 7 日紀錄！直接貼給 Gemini 就能生週報✨');
+          });
+        }
 
         // Planner Clear
         document.getElementById('btn-clear-planner').addEventListener('click', () => {
