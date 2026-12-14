@@ -2108,7 +2108,7 @@
         });
         const wStr = (rec.log.weight !== null && !isNaN(Number(rec.log.weight))) ? Number(rec.log.weight).toFixed(1) : '';
         return [
-          wStr, rec.log.steps || 0, rec.log.workout_note || '',
+          wStr, rec.log.steps || 0, rec.log.workout_kcal || 0,
           Math.round(byCat.b[0]), Math.round(byCat.b[1]),
           Math.round(byCat.l[0]), Math.round(byCat.l[1]),
           Math.round(byCat.d[0]), Math.round(byCat.d[1]),
