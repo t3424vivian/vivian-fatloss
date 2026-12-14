@@ -780,6 +780,7 @@
           <div class="water-btn-row">
             <button type="button" class="btn-water" data-water-delta="250">+250ml</button>
             <button type="button" class="btn-water" data-water-delta="500">+500ml</button>
+            <button type="button" class="btn-water" data-water-delta="710">+710ml</button>
             <button type="button" class="btn-water" data-water-delta="945">+945ml (1大壺)</button>
             <button type="button" class="btn-water-soft" data-water-delta="-250">-250ml</button>
             <button type="button" class="btn-secondary" id="btn-water-reset">重設</button>
@@ -803,11 +804,12 @@
             </div>
           </div>
 
-          <!-- Workout Note Editor -->
+          <!-- Workout Note & Kcal Editor -->
           <div class="metric-box" style="margin-top: 10px;">
-            <label for="input-workout">🤸‍♀️ 今日運動紀錄（留空即休息日）</label>
+            <label for="input-workout">🤸‍♀️ 今日運動與消耗熱量（純紀錄，不扣抵額度）</label>
             <div class="metric-inline">
               <input type="text" id="input-workout" class="input-field" placeholder="例如：重訓 45 分鐘、開合跳 100 下..." />
+              <input type="number" id="input-workout-kcal" class="input-field" min="0" step="10" placeholder="🔥 kcal" style="width: 96px; flex-shrink: 0;" />
               <button type="button" id="btn-save-workout" class="btn-primary" style="padding: 9px 11px; font-size: 12px; white-space: nowrap;">存</button>
             </div>
           </div>
@@ -1288,6 +1290,7 @@
             water_ml: Number(log.water_ml) || 0,
             steps: Number(log.steps) || 0,
             workout_note: log.workout_note || '',
+            workout_kcal: Number(log.workout_kcal) || 0,
             habits: log.habits || {},
             updated_at: log.updated_at
           })
@@ -1431,6 +1434,7 @@
             water_ml: 0,
             steps: 0,
             workout_note: '',
+            workout_kcal: 0,
             habits: {}
           };
         }
@@ -1595,6 +1599,10 @@
         if (document.activeElement !== sInput) sInput.value = log.steps || 0;
         const wkInput = document.getElementById('input-workout');
         if (document.activeElement !== wkInput) wkInput.value = log.workout_note || '';
+        const wkKcalInput = document.getElementById('input-workout-kcal');
+        if (wkKcalInput && document.activeElement !== wkKcalInput) {
+        wkKcalInput.value = log.workout_kcal ? Number(log.workout_kcal) : '';
+        }
 
         // Habits
         const habits = Object.assign({}, log.habits || {});
@@ -1634,7 +1642,14 @@
         // Meal Table
         document.getElementById('meal-table-title').textContent = `${formatShortDate(appState.activeDate)} 飲食明細`;
         document.getElementById('meal-table-sub').textContent = `步數 ${(log.steps || 0).toLocaleString()} 步｜純水 ${(log.water_ml || 0).toLocaleString()} ml`;
-        document.getElementById('day-status-badge').textContent = log.workout_note ? `🤸‍♀️ ${log.workout_note}` : '休息日';
+        const wkKcalNum = Number(log.workout_kcal) || 0;
+          if (log.workout_note || wkKcalNum > 0) {
+          const notePart = log.workout_note ? `🤸‍♀️ ${log.workout_note}` : '🤸‍♀️ 運動日';
+          const kcalPart = wkKcalNum > 0 ? ` · 🔥 ${wkKcalNum} kcal` : '';
+          document.getElementById('day-status-badge').textContent = notePart + kcalPart;
+          } else {
+            document.getElementById('day-status-badge').textContent = '休息日';
+          }
 
         let rows = '';
         if (rec.meals.length === 0) {
@@ -2056,8 +2071,9 @@
           const d = rec.log.log_date;
           const hasW = rec.log.weight !== null && !isNaN(Number(rec.log.weight));
           const wDisp = hasW ? Number(rec.log.weight).toFixed(1) : '--';
-          const badge = rec.log.workout_note
-            ? `<span class="chip chip-green">${rec.log.workout_note.slice(0, 12)}</span>`
+          const wkKcal = Number(rec.log.workout_kcal) || 0;
+          const badge = (rec.log.workout_note || wkKcal > 0)
+            ? `<span class="chip chip-green">${rec.log.workout_note ? rec.log.workout_note.slice(0, 10) : '運動'}${wkKcal > 0 ? ` · 🔥${wkKcal}` : ''}</span>`
             : `<span class="chip chip-soft">休息日</span>`;
           return `<tr data-jump-date="${d}" style="cursor:pointer; ${d === appState.activeDate ? 'background:#F2F9F6;' : ''}">
             <td><strong>${formatShortDate(d)}</strong></td>
@@ -2206,12 +2222,14 @@
 
         document.getElementById('btn-save-workout').addEventListener('click', async () => {
           const val = document.getElementById('input-workout').value.trim();
+          const kcalVal = Math.max(0, parseInt(document.getElementById('input-workout-kcal').value, 10) || 0);
           const log = ensureDateExists(appState.activeDate);
           log.workout_note = val;
+          log.workout_kcal = kcalVal;
           try {
             await sbUpsertDailyLog(log);
             renderAll();
-            showToast('🤸‍♀️ 運動紀錄已存檔！');
+            showToast(kcalVal > 0 ? `🤸‍♀️ 運動已存檔（消耗 🔥 ${kcalVal} kcal）！` : '🤸‍♀️ 運動紀錄已存檔！');
           } catch (err) { showToast('⚠️ ' + err.message); }
         });
 
