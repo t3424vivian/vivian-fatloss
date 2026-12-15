@@ -242,11 +242,11 @@
 
     .grid-4 {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
       margin-bottom: 16px;
     }
-    @media (min-width: 540px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 640px) { .grid-4 { gap: 12px; } }
     @media (min-width: 920px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
 
     .grid-2 {
@@ -305,12 +305,15 @@
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-lg);
-      padding: 15px;
+      padding: 12px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .kpi-card { padding: 15px; gap: 8px; }
     }
     .kpi-card.highlight {
       border-color: var(--green-border);
@@ -319,7 +322,8 @@
     .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
     .kpi-value-row { display: flex; align-items: baseline; gap: 5px; }
-    .kpi-value { font-size: 26px; font-weight: 800; color: var(--text-main); line-height: 1.15; }
+    .kpi-value { font-size: 21px; font-weight: 800; color: var(--text-main); line-height: 1.15; }
+    @media (min-width: 640px) { .kpi-value { font-size: 26px; } }
     .kpi-unit { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .kpi-foot { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
 
@@ -438,12 +442,11 @@
 
     .quick-meal-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
-    @media (min-width: 560px) { .quick-meal-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 900px) { .quick-meal-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 359px) { .quick-meal-grid { grid-template-columns: 1fr; } }
 
     .quick-meal-btn {
       text-align: left;
@@ -750,15 +753,6 @@
         </div>
       </div>
 
-      <!-- Top KPI Cards -->
-      <div id="kpi-grid" class="grid-4"></div>
-
-      <!-- Auto Dinner Rule Banner -->
-      <div id="daily-dinner-banner" class="dinner-banner">
-        <span>⚡ 白天碳水已達標（<span id="banner-carb-val">0</span>g ≥ 95g），晚餐啟動：<strong>無澱粉、純蛋白、高纖蔬</strong></span>
-        <span class="chip chip-warn">自動晚餐規則</span>
-      </div>
-
       <!-- Row 1: Water Tracker + Habits / Weight / Steps / Workout -->
       <div class="grid-2 grid-2-desktop">
         <!-- 1. Instant Water Tracker -->
@@ -829,6 +823,15 @@
           </div>
           <div id="habit-list" class="habit-list"></div>
         </div>
+      </div>
+
+      <!-- KPI Status Cards (2x2 on Mobile, 4x1 on Desktop) -->
+      <div id="kpi-grid" class="grid-4"></div>
+
+      <!-- Auto Dinner Rule Banner -->
+      <div id="daily-dinner-banner" class="dinner-banner">
+        <span>⚡ 白天碳水已達標（<span id="banner-carb-val">0</span>g ≥ 95g），晚餐啟動：<strong>無澱粉、純蛋白、高纖蔬</strong></span>
+        <span class="chip chip-warn">自動晚餐規則</span>
       </div>
 
       <!-- Row 2: Quick-Add Meals & Manual Meal Form -->
@@ -1153,21 +1156,15 @@
       };
 
       const quickPresets = [
-        { label: '🥤 MARS 乳清 1 包', cat: '🍵 點心', kcal: 140, p: 26, c: 5, f: 1.5 },
-        { label: '🥛 無糖豆漿 150ml', cat: '🍵 點心', kcal: 50, p: 5, c: 2, f: 2.5 },
-        { label: '🥚 水煮蛋 1 顆', cat: '🍵 點心', kcal: 70, p: 6, c: 0.5, f: 5 },
-        { label: '🐟 水煮鮪魚 1 罐', cat: '🌙 晚餐', kcal: 80, p: 18, c: 0, f: 0.5 },
-        { label: '🍗 雞里肌 120g', cat: '🌙 晚餐', kcal: 130, p: 28, c: 0, f: 1.5 },
-        { label: '🥬 燙青菜 1 大碗', cat: '🌙 晚餐', kcal: 35, p: 2, c: 5, f: 0.5 },
-        { label: '🍚 五穀飯半碗 (80g)', cat: '🍱 午餐', kcal: 125, p: 2.5, c: 26, f: 0.5 },
-        { label: '🥗 鮪魚蛋優格小黃瓜沙拉', cat: '🌙 晚餐', kcal: 220, p: 28, c: 5, f: 7 }
+        { label: '🥤 MARS 乳清 1 包', cat: '☀️ 早餐', kcal: 140, p: 26, c: 5, f: 1.5 },
+        { label: '🧋 米森紅茶拿鐵乳清 1 份', cat: '☀️ 早餐', kcal: 170, p: 22.8, c: 15, f: 2 }
       ];
 
       const habitDefs = [
         { id: 'weighIn', label: '早起量體重' },
         { id: 'water2200', label: '喝水滿 2,200 ml（與喝水按鈕自動連動）', autoWater: true },
         { id: 'walk', label: '午休散步 10 分鐘以上' },
-        { id: 'supplements', label: '補充肌酸／每日保健品' },
+        { id: 'supplements', label: '補充保健品' },
         { id: 'nocarbDinner', label: '晚餐避開澱粉' }
       ];
 
@@ -2262,7 +2259,8 @@
         });
         document.getElementById('btn-copy-summary').addEventListener('click', () => {
           const rec = getComputedDay(appState.activeDate);
-          const txt = `${formatShortDate(appState.activeDate)} 結算｜體重 ${rec.log.weight ?? '--'}kg｜熱量 ${rec.totals.kcal} kcal｜蛋白 ${rec.totals.p}g｜喝水 ${rec.log.water_ml || 0}ml｜步數 ${rec.log.steps || 0}步`;
+          const wkKcalStr = Number(rec.log.workout_kcal) > 0 ? `｜運動消耗 ${rec.log.workout_kcal}kcal` : '';
+          const txt = `${formatShortDate(appState.activeDate)} 結算｜體重 ${rec.log.weight ?? '--'}kg｜熱量 ${rec.totals.kcal} kcal｜蛋白 ${rec.totals.p}g｜喝水 ${rec.log.water_ml || 0}ml｜步數 ${rec.log.steps || 0}步${wkKcalStr}`;
           copyText(txt, '💬 已複製今日純文字摘要！');
         });
 
@@ -2280,7 +2278,8 @@
               const rec = getComputedDay(d);
               const wStr = (rec.log.weight !== null && !isNaN(Number(rec.log.weight))) ? Number(rec.log.weight).toFixed(1) + 'kg' : '未量';
               const mealBrief = rec.meals.map(m => `${m.category}${m.description}(${m.kcal})`).join('、') || '無紀錄';
-              const wk = rec.log.workout_note ? `｜運動:${rec.log.workout_note}` : '';
+              const wkKcal = Number(rec.log.workout_kcal) || 0;
+              const wk = (rec.log.workout_note || wkKcal > 0) ? `｜運動:${rec.log.workout_note || '已運動'}${wkKcal > 0 ? `(消耗${wkKcal}kcal)` : ''}` : '';
               lines.push(`• ${d}｜體重 ${wStr}｜熱量 ${rec.totals.kcal} kcal｜蛋白 ${rec.totals.p}g｜碳水 ${rec.totals.c}g｜脂肪 ${rec.totals.f}g｜水 ${rec.log.water_ml || 0}ml｜步數 ${rec.log.steps || 0}${wk}`);
               lines.push(`  飲食：${mealBrief}`);
             });
