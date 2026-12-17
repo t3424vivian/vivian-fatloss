@@ -45,7 +45,6 @@
       padding: 14px 14px 20px;
     }
 
-    /* Top Header & Module Switcher */
     .top-bar {
       display: flex;
       align-items: center;
@@ -105,7 +104,6 @@
 
     .icon-btn:active { transform: scale(0.96); }
 
-    /* Health / Finance Switcher */
     .module-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -133,20 +131,17 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
-    /* Banner Notice (Demo Mode) */
-    .demo-banner {
-      background: var(--amber-soft);
-      color: var(--amber);
-      border: 1px solid #F3D4A5;
+    .status-banner {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid #C4E2DC;
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.5;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      line-height: 1.45;
       margin-bottom: 12px;
-      display: none;
     }
 
-    /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -180,7 +175,6 @@
       color: var(--muted);
     }
 
-    /* Progress Bars */
     .progress-track {
       width: 100%;
       height: 10px;
@@ -199,7 +193,6 @@
     .progress-fill.warn { background: var(--amber); }
     .progress-fill.danger { background: var(--red); }
 
-    /* Budget Items */
     .budget-item {
       padding: 10px 0;
       border-bottom: 1px dashed var(--border);
@@ -242,7 +235,6 @@
 
     .budget-nums strong { color: var(--text); }
 
-    /* Quick Expense Form */
     .cat-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -304,7 +296,6 @@
     .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .primary-btn:active { transform: scale(0.99); }
 
-    /* Ammo Highlight Card */
     .ammo-card {
       background: linear-gradient(135deg, #245E54 0%, #2F7A6D 100%);
       color: #fff;
@@ -322,10 +313,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    /* Core Stock Signal Card */
-    .stock-card {
-      border-left: 4px solid var(--teal);
-    }
+    .stock-card { border-left: 4px solid var(--teal); }
     .stock-card.signal-warn { border-left-color: var(--amber); }
     .stock-card.signal-danger { border-left-color: var(--red); }
 
@@ -351,7 +339,7 @@
 
     .metric-lbl { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
     .metric-val { font-size: 13.5px; font-weight: 800; }
-    .pos { color: var(--red); }   /* 台股習慣：紅漲綠跌 */
+    .pos { color: var(--red); }
     .neg { color: var(--green); }
 
     .stock-foot {
@@ -362,7 +350,6 @@
       margin-top: 8px;
     }
 
-    /* Allocation Dual Bar */
     .alloc-bar {
       display: flex;
       height: 12px;
@@ -382,7 +369,6 @@
       color: var(--muted);
     }
 
-    /* Collapsible Other Stocks */
     .accordion-btn {
       width: 100%;
       background: none;
@@ -415,7 +401,6 @@
 
     .other-row:last-child { border-bottom: none; padding-bottom: 0; }
 
-    /* Snapshot KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -441,13 +426,21 @@
     .kpi-num { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
     .kpi-box.wide .kpi-num { font-size: 24px; color: var(--teal); }
 
+    .bank-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
+    .bank-row:last-child { border-bottom: none; }
+
     .chart-wrap {
       position: relative;
       height: 220px;
       width: 100%;
     }
 
-    /* Snapshot History Row */
     .snap-row {
       padding: 10px 0;
       border-bottom: 1px dashed var(--border);
@@ -468,7 +461,6 @@
       color: var(--muted);
     }
 
-    /* Logs */
     .filter-row {
       display: flex;
       gap: 6px;
@@ -516,7 +508,6 @@
       margin-left: 4px;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -555,11 +546,9 @@
     .nav-item .nav-ic { font-size: 18px; }
     .nav-item.active { color: var(--teal); }
 
-    /* Views */
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
-    /* PIN Lock Overlay */
     .lock-overlay {
       position: fixed;
       inset: 0;
@@ -645,7 +634,6 @@
       font-weight: 600;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 18px;
@@ -723,7 +711,7 @@
         <div class="brand-icon">💰</div>
         <div>
           <div class="brand-title">Vivi 財務管理</div>
-          <div class="brand-sub" id="updatedAtText">同步中...</div>
+          <div class="brand-sub" id="updatedAtText">已載入最新盤點紀錄</div>
         </div>
       </div>
       <div class="top-actions">
@@ -738,14 +726,12 @@
       <a href="javascript:void(0)" class="module-btn active">💰 個人財務</a>
     </div>
 
-    <!-- 尚未填入 GAS 網址時的預覽提示 -->
-    <div id="demoBanner" class="demo-banner">
-      ⚠️ <strong>目前為範例預覽模式</strong>：請打開 <code>finance.html</code>，將最上方 <code>GAS_API_URL</code> 貼上你的 Google Apps Script 部署網址即可連線個人財務試算表。
+    <div id="statusBanner" class="status-banner">
+      📌 已內建 <strong>2026 Q4 資產快照、10 檔持股與記帳基準</strong>；若已設定 GAS 網址，按「🔄 更新」可同步 Google Sheet 即時報價與新記帳。
     </div>
 
     <!-- 分頁 1：預算控管 -->
     <section id="view-budget" class="tab-view active">
-      <!-- 總變動預算摘要 -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📊 本月變動預算總覽</div>
@@ -766,18 +752,14 @@
         </div>
       </div>
 
-      <!-- 4 大變動類別進度條 -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🎯 各類別預算進度</div>
           <span class="card-badge">每月 1 號重置</span>
         </div>
-        <div id="budgetList">
-          <div class="loading-text">正在讀取預算資料...</div>
-        </div>
+        <div id="budgetList"></div>
       </div>
 
-      <!-- 快速記帳表單 -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">✏️ 網頁快速記帳</div>
@@ -799,7 +781,6 @@
 
     <!-- 分頁 2：投資與加碼訊號 -->
     <section id="view-invest" class="tab-view">
-      <!-- 加碼彈藥庫 -->
       <div class="card ammo-card">
         <div class="ammo-label">🔫 可用逢低加碼彈藥庫（現金 － 安全水位）</div>
         <div class="ammo-val" id="ammoVal">NT$--</div>
@@ -809,12 +790,8 @@
         </div>
       </div>
 
-      <!-- 核心定期定額加碼訊號 (0050 & VOO) -->
-      <div id="coreStocksList">
-        <div class="loading-text">正在讀取 0050 / VOO 即時訊號...</div>
-      </div>
+      <div id="coreStocksList"></div>
 
-      <!-- 台美股配置比例 -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🌏 台美股總市值配置</div>
@@ -822,8 +799,8 @@
         </div>
         <div style="font-size:18px; font-weight:800; margin-bottom:4px;" id="stockTotalMv">總市值 NT$--</div>
         <div class="alloc-bar">
-          <div id="allocTwBar" class="alloc-tw" style="width:90%"></div>
-          <div id="allocUsBar" class="alloc-us" style="width:10%"></div>
+          <div id="allocTwBar" class="alloc-tw" style="width:92.8%"></div>
+          <div id="allocUsBar" class="alloc-us" style="width:7.2%"></div>
         </div>
         <div class="alloc-legend">
           <span id="allocTwText">🇹🇼 台股 --%</span>
@@ -831,7 +808,6 @@
         </div>
       </div>
 
-      <!-- 既有庫存收合清單 (其他 8 檔) -->
       <div class="card">
         <button class="accordion-btn" onclick="toggleOtherStocks()">
           <div>
@@ -848,7 +824,7 @@
     <section id="view-snapshot" class="tab-view">
       <div class="kpi-grid">
         <div class="kpi-box wide">
-          <div class="kpi-lbl" id="snapLatestQuarter">最新總淨資產（總資產 － 車貸）</div>
+          <div class="kpi-lbl" id="snapLatestQuarter">2026 Q4 總淨資產（總資產 － 車貸）</div>
           <div class="kpi-num" id="snapNetWorth">NT$--</div>
           <div style="font-size:12px; color:var(--teal); margin-top:4px; font-weight:600;" id="snapQoqText">基準期</div>
         </div>
@@ -872,6 +848,14 @@
 
       <div class="card">
         <div class="card-header">
+          <div class="card-title">🏦 2026 Q4 銀行活存明細</div>
+          <span class="card-badge">現金合計 NT$847,000</span>
+        </div>
+        <div id="cashBreakdownList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <div class="card-title">📈 每季淨資產成長趨勢</div>
           <span class="card-badge">每季底更新</span>
         </div>
@@ -884,9 +868,7 @@
         <div class="card-header">
           <div class="card-title">🗂️ 歷史季度快照</div>
         </div>
-        <div id="snapshotHistoryList">
-          <div class="loading-text">正在讀取季度快照...</div>
-        </div>
+        <div id="snapshotHistoryList"></div>
       </div>
     </section>
 
@@ -903,9 +885,7 @@
         <div class="card-header">
           <div class="card-title">🧾 近期記帳明細（最新 20 筆）</div>
         </div>
-        <div id="recentLogsList">
-          <div class="loading-text">正在讀取記帳紀錄...</div>
-        </div>
+        <div id="recentLogsList"></div>
       </div>
     </section>
   </div>
@@ -934,14 +914,11 @@
 
   <script>
     // =========================================================================
-    // 👇【只需要改這裡！貼上你的 Google Apps Script 網頁應用程式部署網址】👇
+    // 👇【若要連線最新雲端報價與記帳，請貼上你的 GAS 網頁應用程式網址】👇
     // 格式範例：'https://script.google.com/macros/s/AKfycbxxxx.../exec'
     // =========================================================================
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_sMUKCT8qFnXt0I7qtUeKF0-65sdWegJ6oxpMMBgJ--MISobR2Mx5SFOwCwOz6jZn/exec';
 
-    // =========================================================================
-    // 狀態管理
-    // =========================================================================
     let currentPin = '';
     let enteredPin = '';
     let selectedCategory = '飲食';
@@ -956,52 +933,67 @@
       '日用購物': '🛍️'
     };
 
-    // 範例資料（僅在 GAS_API_URL 留空時供預覽介面用）
-    const DEMO_DATA = {
+    // 已填入你的最新盤點與記帳基準資料
+    const INITIAL_FINANCE_DATA = {
       status: 'ok',
-      updatedAt: '範例預覽模式',
+      updatedAt: '2026-12-17 盤點基準',
       budgets: [
-        { category: '飲食', limit: 10500, spent: 4820, remaining: 5680, usageRate: 0.459, status: '正常' },
-        { category: '寵物', limit: 5500, spent: 2600, remaining: 2900, usageRate: 0.473, status: '正常' },
-        { category: '小寶', limit: 10000, spent: 8200, remaining: 1800, usageRate: 0.82, status: '接近上限' },
-        { category: '日用購物', limit: 6000, spent: 3150, remaining: 2850, usageRate: 0.525, status: '正常' }
+        { category: '飲食', limit: 10500, spent: 260, remaining: 10240, usageRate: 0.0248, status: '正常' },
+        { category: '寵物', limit: 5500, spent: 0, remaining: 5500, usageRate: 0, status: '正常' },
+        { category: '小寶', limit: 10000, spent: 0, remaining: 10000, usageRate: 0, status: '正常' },
+        { category: '日用購物', limit: 6000, spent: 250, remaining: 5750, usageRate: 0.0417, status: '正常' }
       ],
       safetyConfig: { safetyWaterline: 450000, currentCash: 847000, ammo: 397000 },
+      cashAccounts: [
+        { name: '台新 Richart（預備金）', amount: 421500 },
+        { name: '兆豐（薪轉／交割）', amount: 210000 },
+        { name: '永豐大戶', amount: 115000 },
+        { name: '其他／外幣', amount: 100500 },
+        { name: '將來銀行', amount: 0 }
+      ],
       stocks: {
-        fxRate: 32.5,
-        twTotal: 2075016,
-        usTotal: 158558,
-        totalMarketValue: 2233574,
+        fxRate: 33.08,
+        twTotal: 2085315,
+        usTotal: 161380,
+        totalMarketValue: 2246695,
         core: [
-          { ticker: '0050', name: '元大台灣50', isCore: true, shares: 16462, avgCost: 45.57, currency: 'TWD', price: 89.20, high52: 96.50, drawdown: -0.0756, signal: '黃燈：關注回檔', marketValueTwd: 1468410, costTwd: 750173, pnlTwd: 718237, roi: 0.957 },
-          { ticker: 'VOO', name: 'Vanguard S&P 500', isCore: true, shares: 7.62561, avgCost: 699.14, currency: 'USD', price: 639.78, high52: 715.00, drawdown: -0.1052, signal: '紅燈：大跌加碼區', marketValueTwd: 158558, costTwd: 173269, pnlTwd: -14711, roi: -0.085 }
+          { ticker: '0050', name: '元大台灣50', isCore: true, shares: 16462, avgCost: 45.57, currency: 'TWD', price: 89.50, high52: 120.80, drawdown: -0.2591, signal: '紅燈：大跌加碼區', marketValueTwd: 1473349, costTwd: 750173, pnlTwd: 723176, roi: 0.964 },
+          { ticker: 'VOO', name: 'Vanguard S&P 500', isCore: true, shares: 7.62561, avgCost: 699.14, currency: 'USD', price: 639.83, high52: 718.47, drawdown: -0.1095, signal: '紅燈：大跌加碼區', marketValueTwd: 161380, costTwd: 176339, pnlTwd: -14959, roi: -0.085 }
         ],
         others: [
-          { ticker: '2887', name: '台新新光金', shares: 5543, price: 29.30, marketValueTwd: 162410, pnlTwd: 65244, roi: 0.676 },
-          { ticker: '00881', name: '國泰台灣科技龍頭', shares: 4000, price: 37.82, marketValueTwd: 151280, pnlTwd: 5430, roi: 0.037 },
-          { ticker: '0056', name: '元大高股息', shares: 2000, price: 44.85, marketValueTwd: 89700, pnlTwd: 24780, roi: 0.383 },
-          { ticker: '006208', name: '富邦台50', shares: 300, price: 200.60, marketValueTwd: 60180, pnlTwd: -5830, roi: -0.088 },
-          { ticker: '2886', name: '兆豐金', shares: 1063, price: 46.20, marketValueTwd: 49111, pnlTwd: 16968, roi: 0.531 },
-          { ticker: '2880', name: '華南金', shares: 1152, price: 38.20, marketValueTwd: 44006, pnlTwd: 23692, roi: 1.178 },
-          { ticker: '2890', name: '永豐金', shares: 1111, price: 35.75, marketValueTwd: 39718, pnlTwd: 25823, roi: 1.882 },
-          { ticker: '2308', name: '台達電', shares: 10, price: 1020.00, marketValueTwd: 10200, pnlTwd: -1860, roi: -0.155 }
+          { ticker: '2887', name: '台新新光金', shares: 5543, price: 30.05, marketValueTwd: 166567, pnlTwd: 70119, roi: 0.727 },
+          { ticker: '00881', name: '國泰台灣科技龍頭', shares: 4000, price: 37.85, marketValueTwd: 151400, pnlTwd: 5920, roi: 0.041 },
+          { ticker: '0056', name: '元大高股息', shares: 2000, price: 45.12, marketValueTwd: 90240, pnlTwd: 25540, roi: 0.395 },
+          { ticker: '006208', name: '富邦台50', shares: 300, price: 201.10, marketValueTwd: 60330, pnlTwd: -5535, roi: -0.084 },
+          { ticker: '2886', name: '兆豐金', shares: 1063, price: 46.20, marketValueTwd: 49111, pnlTwd: 17189, roi: 0.538 },
+          { ticker: '2880', name: '華南金', shares: 1152, price: 38.45, marketValueTwd: 44294, pnlTwd: 24169, roi: 1.201 },
+          { ticker: '2890', name: '永豐金', shares: 1111, price: 35.80, marketValueTwd: 39774, pnlTwd: 26053, roi: 1.899 },
+          { ticker: '2308', name: '台達電', shares: 10, price: 1025.00, marketValueTwd: 10250, pnlTwd: -1760, roi: -0.147 }
         ]
       },
       snapshots: [
-        { quarter: '2026 Q4', cash: 847000, investment: 2233574, totalAssets: 3080574, carLoan: 304000, netWorth: 2776574, qoqChange: null, qoqRate: null, note: '基準期（車貸剩 19 期，預計 2028 Q3 繳清）' }
+        {
+          quarter: '2026 Q4',
+          cash: 847000,
+          investment: 2246695,
+          totalAssets: 3093695,
+          carLoan: 304000,
+          netWorth: 2789695,
+          qoqChange: null,
+          qoqRate: null,
+          note: '基準期（房貸由老公負擔不列入個人負債；車貸剩 304,000，月扣 16,000 約剩 19 期，預計 2028 Q3 繳清）'
+        }
       ],
       recentLogs: [
-        { date: '2026-12-17', category: '飲食', amount: 130, note: '午餐（範例）', source: 'LINE' },
-        { date: '2026-12-17', category: '日用購物', amount: 250, note: '生活用品（範例）', source: '網頁' }
+        { date: '2026-12-17', category: '飲食', amount: 130, note: '測試午餐', source: 'LINE' },
+        { date: '2026-12-17', category: '日用購物', amount: 250, note: '生活用品', source: '網頁' },
+        { date: '2026-12-17', category: '飲食', amount: 130, note: '午餐', source: 'LINE' }
       ]
     };
 
-    // =========================================================================
-    // 初始化與 PIN 碼鎖邏輯
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       if (!isGasConfigured()) {
-        document.getElementById('lockSubText').textContent = '目前為預覽模式，輸入任意 4 碼即可體驗畫面';
+        document.getElementById('lockSubText').textContent = '輸入 PIN 碼（預設 1234）即可查看盤點紀錄';
       }
       const savedPin = sessionStorage.getItem('vivi_finance_pin');
       if (savedPin) {
@@ -1051,11 +1043,19 @@
 
     async function verifyAndLoad(pin, isAuto) {
       if (!isGasConfigured()) {
+        if (pin !== '1234') {
+          sessionStorage.removeItem('vivi_finance_pin');
+          enteredPin = '';
+          updatePinDots();
+          document.getElementById('pinError').style.color = 'var(--red)';
+          document.getElementById('pinError').textContent = 'PIN 碼錯誤（預設為 1234）';
+          return;
+        }
         currentPin = pin;
         sessionStorage.setItem('vivi_finance_pin', pin);
         document.getElementById('lockOverlay').classList.add('hidden');
-        document.getElementById('demoBanner').style.display = 'block';
-        financeData = JSON.parse(JSON.stringify(DEMO_DATA));
+        document.getElementById('statusBanner').style.display = 'block';
+        financeData = JSON.parse(JSON.stringify(INITIAL_FINANCE_DATA));
         renderAll();
         return;
       }
@@ -1074,7 +1074,7 @@
           currentPin = pin;
           sessionStorage.setItem('vivi_finance_pin', pin);
           document.getElementById('lockOverlay').classList.add('hidden');
-          document.getElementById('demoBanner').style.display = 'none';
+          document.getElementById('statusBanner').style.display = 'none';
           financeData = json;
           renderAll();
         } else {
@@ -1099,9 +1099,6 @@
       showToast('✅ 資料已更新');
     }
 
-    // =========================================================================
-    // 畫面渲染
-    // =========================================================================
     function fmtMoney(n) {
       return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
     }
@@ -1119,7 +1116,6 @@
       renderLogs();
     }
 
-    // 1. 預算控管
     function renderBudgets() {
       const list = financeData.budgets || [];
       let totalLimit = 0, totalSpent = 0;
@@ -1141,11 +1137,6 @@
       bar.className = 'progress-fill ' + (totalRate > 1 ? 'danger' : (totalRate >= 0.8 ? 'warn' : ''));
 
       const container = document.getElementById('budgetList');
-      if (list.length === 0) {
-        container.innerHTML = '<div class="loading-text">尚無預算設定資料</div>';
-        return;
-      }
-
       container.innerHTML = list.map(b => {
         const pct = Math.round((b.usageRate || 0) * 100);
         const barPct = Math.min(100, Math.max(0, pct));
@@ -1170,7 +1161,6 @@
       }).join('');
     }
 
-    // 2. 投資與加碼訊號
     function renderInvestments() {
       const safe = financeData.safetyConfig || {};
       document.getElementById('ammoVal').textContent = fmtMoney(safe.ammo);
@@ -1180,53 +1170,48 @@
       const stocks = financeData.stocks || { core: [], others: [] };
       const coreEl = document.getElementById('coreStocksList');
 
-      if (!stocks.core || stocks.core.length === 0) {
-        coreEl.innerHTML = '<div class="card loading-text">尚無核心持股資料</div>';
-      } else {
-        coreEl.innerHTML = stocks.core.map(s => {
-          const ddPct = ((s.drawdown || 0) * 100).toFixed(1);
-          const roiPct = ((s.roi || 0) * 100).toFixed(1);
-          const isDanger = s.drawdown <= -0.10;
-          const isWarn = !isDanger && s.drawdown <= -0.05;
-          const cardCls = isDanger ? 'signal-danger' : (isWarn ? 'signal-warn' : '');
-          const pillCls = isDanger ? 'status-danger' : (isWarn ? 'status-warn' : 'status-ok');
-          const pnlCls = s.pnlTwd >= 0 ? 'pos' : 'neg';
-          const pnlSign = s.pnlTwd >= 0 ? '+' : '';
-          const priceUnit = s.currency === 'USD' ? '$' : 'NT$';
+      coreEl.innerHTML = (stocks.core || []).map(s => {
+        const ddPct = ((s.drawdown || 0) * 100).toFixed(1);
+        const roiPct = ((s.roi || 0) * 100).toFixed(1);
+        const isDanger = s.drawdown <= -0.10;
+        const isWarn = !isDanger && s.drawdown <= -0.05;
+        const cardCls = isDanger ? 'signal-danger' : (isWarn ? 'signal-warn' : '');
+        const pillCls = isDanger ? 'status-danger' : (isWarn ? 'status-warn' : 'status-ok');
+        const pnlCls = s.pnlTwd >= 0 ? 'pos' : 'neg';
+        const pnlSign = s.pnlTwd >= 0 ? '+' : '';
+        const priceUnit = s.currency === 'USD' ? '$' : 'NT$';
 
-          return `
-            <div class="card stock-card ${cardCls}">
-              <div class="stock-top">
-                <div>
-                  <div class="stock-ticker">${s.ticker} <span style="font-size:12px; font-weight:600; color:var(--muted);">(${s.currency})</span></div>
-                  <div class="stock-name">${s.name} · 持有 ${fmtNum(s.shares, s.currency === 'USD' ? 3 : 0)} 股</div>
-                </div>
-                <span class="status-pill ${pillCls}">${s.signal}</span>
+        return `
+          <div class="card stock-card ${cardCls}">
+            <div class="stock-top">
+              <div>
+                <div class="stock-ticker">${s.ticker} <span style="font-size:12px; font-weight:600; color:var(--muted);">(${s.currency})</span></div>
+                <div class="stock-name">${s.name} · 持有 ${fmtNum(s.shares, s.currency === 'USD' ? 3 : 0)} 股</div>
               </div>
-              <div class="stock-metrics">
-                <div>
-                  <div class="metric-lbl">最新現價</div>
-                  <div class="metric-val">${priceUnit}${fmtNum(s.price, 2)}</div>
-                </div>
-                <div>
-                  <div class="metric-lbl">距52週高點</div>
-                  <div class="metric-val" style="color:${isDanger ? 'var(--red)' : (isWarn ? 'var(--amber)' : 'var(--teal)')}">${ddPct}%</div>
-                </div>
-                <div>
-                  <div class="metric-lbl">報酬率</div>
-                  <div class="metric-val ${pnlCls}">${pnlSign}${roiPct}%</div>
-                </div>
+              <span class="status-pill ${pillCls}">${s.signal}</span>
+            </div>
+            <div class="stock-metrics">
+              <div>
+                <div class="metric-lbl">最新現價</div>
+                <div class="metric-val">${priceUnit}${fmtNum(s.price, 2)}</div>
               </div>
-              <div class="stock-foot">
-                <span>台幣市值：<strong>${fmtMoney(s.marketValueTwd)}</strong></span>
-                <span class="${pnlCls}">損益 ${pnlSign}${fmtMoney(s.pnlTwd)}</span>
+              <div>
+                <div class="metric-lbl">距52週高點</div>
+                <div class="metric-val" style="color:${isDanger ? 'var(--red)' : (isWarn ? 'var(--amber)' : 'var(--teal)')}">${ddPct}%</div>
+              </div>
+              <div>
+                <div class="metric-lbl">報酬率</div>
+                <div class="metric-val ${pnlCls}">${pnlSign}${roiPct}%</div>
               </div>
             </div>
-          `;
-        }).join('');
-      }
+            <div class="stock-foot">
+              <span>台幣市值：<strong>${fmtMoney(s.marketValueTwd)}</strong></span>
+              <span class="${pnlCls}">損益 ${pnlSign}${fmtMoney(s.pnlTwd)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
 
-      // 台美股配置
       const totalMv = stocks.totalMarketValue || 0;
       const twPct = totalMv > 0 ? (stocks.twTotal / totalMv) * 100 : 0;
       const usPct = totalMv > 0 ? (stocks.usTotal / totalMv) * 100 : 0;
@@ -1237,7 +1222,6 @@
       document.getElementById('allocTwText').textContent = `🇹🇼 台股 ${twPct.toFixed(1)}% (${fmtMoney(stocks.twTotal)})`;
       document.getElementById('allocUsText').textContent = `🇺🇸 美股 ${usPct.toFixed(1)}% (${fmtMoney(stocks.usTotal)})`;
 
-      // 其他既有庫存
       const others = stocks.others || [];
       document.getElementById('otherCount').textContent = others.length;
       const otherMv = others.reduce((acc, s) => acc + (s.marketValueTwd || 0), 0);
@@ -1270,13 +1254,9 @@
       arrow.textContent = isOpen ? '▲' : '▼';
     }
 
-    // 3. 每季資產快照
     function renderSnapshots() {
       const snaps = financeData.snapshots || [];
-      if (snaps.length === 0) {
-        document.getElementById('snapshotHistoryList').innerHTML = '<div class="loading-text">尚無資產快照資料</div>';
-        return;
-      }
+      if (snaps.length === 0) return;
 
       const latest = snaps[snaps.length - 1];
       const invRatio = latest.totalAssets > 0 ? (latest.investment / latest.totalAssets) * 100 : 0;
@@ -1296,7 +1276,14 @@
         document.getElementById('snapQoqText').textContent = '基準期（下季更新後自動計算季增減）';
       }
 
-      // 歷史列表（新到舊）
+      const cashList = financeData.cashAccounts || INITIAL_FINANCE_DATA.cashAccounts;
+      document.getElementById('cashBreakdownList').innerHTML = cashList.map(c => `
+        <div class="bank-row">
+          <span>${c.name}</span>
+          <strong>${fmtMoney(c.amount)}</strong>
+        </div>
+      `).join('');
+
       const reversed = [...snaps].reverse();
       document.getElementById('snapshotHistoryList').innerHTML = reversed.map(s => {
         const qoq = (s.qoqChange !== null && s.qoqChange !== undefined)
@@ -1319,7 +1306,6 @@
         `;
       }).join('');
 
-      // 折線圖
       renderNetWorthChart(snaps);
     }
 
@@ -1382,7 +1368,6 @@
       });
     }
 
-    // 4. 近期收支紀錄
     function filterLogs(cat, btnEl) {
       currentLogFilter = cat;
       document.querySelectorAll('#logFilters .filter-chip').forEach(c => c.classList.remove('active'));
@@ -1411,9 +1396,6 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 網頁快速記帳送出
-    // =========================================================================
     function selectCat(el) {
       document.querySelectorAll('#catPills .cat-pill').forEach(p => p.classList.remove('selected'));
       el.classList.add('selected');
@@ -1433,7 +1415,6 @@
         return;
       }
 
-      // 範例模式本地模擬
       if (!isGasConfigured()) {
         const b = financeData.budgets.find(x => x.category === selectedCategory);
         if (b) {
@@ -1447,12 +1428,12 @@
           category: selectedCategory,
           amount: amount,
           note: note || '網頁記帳',
-          source: '預覽'
+          source: '本機'
         });
         amtEl.value = '';
         noteEl.value = '';
         renderAll();
-        showToast(`✅（預覽）已記帳 ${selectedCategory} ${fmtMoney(amount)}`);
+        showToast(`✅ 已記帳 ${selectedCategory} ${fmtMoney(amount)}`);
         return;
       }
 
@@ -1460,7 +1441,6 @@
       btn.textContent = '寫入試算表中...';
 
       try {
-        // 使用 text/plain 避開 GAS CORS preflight 限制
         const res = await fetch(GAS_API_URL.trim(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1491,9 +1471,6 @@
       }
     }
 
-    // =========================================================================
-    // 底部切換 & Toast
-    // =========================================================================
     function switchTab(tabName, btnEl) {
       document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tabName).classList.add('active');
