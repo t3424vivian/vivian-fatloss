@@ -677,6 +677,47 @@
   </style>
 </head>
 <body>
+<!-- 👇 一站式雙模組切換列（健康減脂 / 個人財務）👇 -->
+<style>
+  .vivi-mod-wrap {
+    max-width: 500px;
+    margin: 10px auto 12px;
+    padding: 0 14px;
+    box-sizing: border-box;
+  }
+  .vivi-mod-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #EFE7DC;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  .vivi-mod-btn {
+    text-decoration: none;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7A6C60;
+    transition: all 0.2s;
+  }
+  .vivi-mod-btn.active {
+    background: #FFFFFF;
+    color: #8C6D53;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+</style>
+
+<div class="vivi-mod-wrap">
+  <div class="vivi-mod-switcher">
+    <a href="javascript:void(0)" class="vivi-mod-btn active">❤️ 健康減脂</a>
+    <a href="./finance.html" class="vivi-mod-btn">💰 個人財務</a>
+  </div>
+</div>
+<!-- 👆 切換列結束 👆 -->
   <div id="toast" class="toast" role="status" aria-live="polite">✅ 已更新！</div>
 
   <!-- ==================== CLOUD SETTINGS MODAL ==================== -->
