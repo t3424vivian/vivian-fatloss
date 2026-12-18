@@ -1648,7 +1648,7 @@
             </div>
           </div>
           <select id="trend-chart-range" class="range-select" aria-label="切換趨勢圖表範圍">
-            <option value="daily">每日 (滑桿)</option>
+            <option value="daily">每日</option>
             <option value="weekly">每週平均</option>
             <option value="monthly">每月平均</option>
           </select>
@@ -1818,7 +1818,7 @@
       async function sbFetchAll() {
         const base = getSbBase();
         const [logsRes, mealsRes, fridgeRes] = await Promise.all([
-          fetch(`${base}/rest/v1/daily_logs?order=log_date.desc&limit=60`, { headers: getSbHeaders() }),
+          fetch(`${base}/rest/v1/daily_logs?order=log_date.desc&limit=180`, { headers: getSbHeaders() }),
           fetch(`${base}/rest/v1/meals?order=created_at.asc`, { headers: getSbHeaders() }),
           fetch(`${base}/rest/v1/fridge_items?order=in_stock.desc,updated_at.desc`, { headers: getSbHeaders() }).catch(() => null)
         ]);
@@ -2293,14 +2293,14 @@
         const fPct = mSum > 0 ? Math.max(0, 100 - pPct - cPct) : 0;
 
         document.getElementById('macro-stacked-bar').innerHTML = mSum > 0
-          ? `<div class="stacked-seg" style="width:${pPct}%; background:var(--rose);"></div>
-             <div class="stacked-seg" style="width:${cPct}%; background:var(--slate);"></div>
-             <div class="stacked-seg" style="width:${fPct}%; background:var(--sage);"></div>`
+          ? `<div class="stacked-seg" style="width:${pPct}%; background:#E27A7E;"></div>
+             <div class="stacked-seg" style="width:${cPct}%; background:#EBB158;"></div>
+             <div class="stacked-seg" style="width:${fPct}%; background:#5FA686;"></div>`
           : '';
         document.getElementById('macro-ratio-legend').innerHTML = `
-          <span><span class="ratio-dot" style="background:var(--rose);"></span>蛋白質 ${pPct}% (${rec.totals.p}g)</span>
-          <span><span class="ratio-dot" style="background:var(--slate);"></span>碳水 ${cPct}% (${rec.totals.c}g)</span>
-          <span><span class="ratio-dot" style="background:var(--sage);"></span>脂肪 ${fPct}% (${rec.totals.f}g)</span>`;
+          <span><span class="ratio-dot" style="background:#E27A7E;"></span>蛋白質 ${pPct}% (${rec.totals.p}g)</span>
+          <span><span class="ratio-dot" style="background:#EBB158;"></span>碳水 ${cPct}% (${rec.totals.c}g)</span>
+          <span><span class="ratio-dot" style="background:#5FA686;"></span>脂肪 ${fPct}% (${rec.totals.f}g)</span>`;
 
         const mealSums = groups.map(g => {
           let kcal = 0, p = 0, c = 0, f = 0;
@@ -2328,9 +2328,9 @@
           const barW = ms.kcal > 0 ? Math.max(6, Math.round((ms.kcal / maxBar) * 100)) : 0;
           const segHtml = ms.hasData
             ? `<div class="meal-stacked-inner" style="width:${barW}%;">
-                 <div style="width:${ms.pp}%; background:var(--rose);"></div>
-                 <div style="width:${ms.cp}%; background:var(--slate);"></div>
-                 <div style="width:${ms.fp}%; background:var(--sage);"></div>
+                 <div style="width:${ms.pp}%; background:#E27A7E;"></div>
+                 <div style="width:${ms.cp}%; background:#EBB158;"></div>
+                 <div style="width:${ms.fp}%; background:#5FA686;"></div>
                </div>`
             : `<div class="progress-fill fill-slate" style="width:${barW}%;"></div>`;
           const subText = ms.kcal > 0
@@ -2745,18 +2745,17 @@
           const stepPx = cMode === 'daily' ? 68 : 86;
           const svgW = Math.max(340, padL + padR + mDays.length * stepPx);
           const mRight = svgW - padR;
-          const maxK = Math.max(2000, Math.ceil(Math.max(...mDays.map(d => d.kcal)) / 200) * 200);
+          const maxK = Math.max(2100, Math.ceil(Math.max(...mDays.map(d => d.kcal)) / 300) * 300);
           const maxP = 150;
 
           const ySvg = [`<svg width="38" height="${svgH}" viewBox="0 0 38 ${svgH}">`];
           const plotSvg = [`<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="熱量與蛋白質對照圖">`];
 
-          [0, 500, 1000, 1500, 2000].forEach(v => {
-            if (v > maxK) return;
+          for (let v = 0; v <= maxK; v += 300) {
             const y = mBot - (v / maxK) * mH;
             ySvg.push(`<text x="33" y="${y + 3}" text-anchor="end" font-size="9" fill="#939AA1">${v}</text>`);
             plotSvg.push(`<line x1="0" y1="${y}" x2="${svgW}" y2="${y}" stroke="#EFEAE1" stroke-width="1" />`);
-          });
+          }
           ySvg.push('</svg>');
 
           const capY = mBot - (1400 / maxK) * mH;
