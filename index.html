@@ -958,8 +958,100 @@
     .rm-date { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
     .rm-kg { font-size: 13px; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; }
 
+    .section-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 2px 8px;
+    }
+    .card-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .range-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--bg-card);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2369727A' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 5px 25px 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .range-select:focus { border-color: var(--slate); }
+
     .svg-box { width: 100%; overflow: hidden; }
     .svg-box svg { display: block; width: 100%; height: auto; }
+    .chart-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .chart-scroll-wrap::-webkit-scrollbar { height: 5px; }
+    .chart-scroll-wrap::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 99px; }
+    .chart-scroll-wrap::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+    .chart-scroll-inner {
+      position: relative;
+      min-width: 100%;
+    }
+    .chart-scroll-inner svg {
+      display: block;
+      height: auto;
+    }
+    .weight-tooltip {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px 10px;
+      box-shadow: 0 4px 12px rgba(47, 54, 59, 0.11);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 10;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    .weight-tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .wt-tt-main {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .wt-tt-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .chart-legend-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
     .chart-subtitle {
       font-size: 12.5px;
       font-weight: 800;
@@ -1446,28 +1538,43 @@
         <div id="milestone-caption" class="card-sub"></div>
       </div>
 
-      <!-- 2. Recent 5-Day Averages -->
-      <div class="section-label">近 5 天平均</div>
+      <!-- 2. Period Averages (Independent Weekly / Monthly Dropdown) -->
+      <div class="section-head-row">
+        <div class="section-label" style="margin:0;">期間平均</div>
+        <select id="trend-avg-range" class="range-select" aria-label="切換期間平均範圍">
+          <option value="7">每週 (近 7 日)</option>
+          <option value="30">每月 (近 30 日)</option>
+        </select>
+      </div>
       <div id="trend-avg-grid" class="grid-2 grid-4-desktop"></div>
 
-      <!-- 3. Dual Trend Charts (Morandi Slate-Blue / Rose-Pink / Sage-Green) -->
+      <!-- 3. Dual Trend Charts (Independent Dropdown + Horizontal Scroll + Soft Pastel + Hover Weight) -->
       <div class="card">
         <div class="card-head" style="margin-bottom:6px;">
           <div class="card-head-left">
             <span class="icon-badge icon-blue">📈</span>
             <div>
               <h2 class="card-title">趨勢圖表</h2>
-              <p class="card-sub">熱量超過 1,400 kcal 自動標示粉紅色</p>
+              <p class="card-sub">↔ 左右滑動查看 · 滑過或點擊折線看體重</p>
             </div>
           </div>
+          <select id="trend-chart-range" class="range-select" aria-label="切換趨勢圖表範圍">
+            <option value="7">每週 (近 7 日)</option>
+            <option value="30">每月 (近 30 日)</option>
+          </select>
         </div>
         <div class="chart-subtitle">空腹體重趨勢 (kg)</div>
-        <div id="svg-weight-trend" class="svg-box"></div>
-        <div class="chart-subtitle">每日熱量與蛋白質</div>
-        <div id="svg-macro-trend" class="svg-box"></div>
+        <div id="svg-weight-trend" class="chart-scroll-wrap"></div>
+        <div class="chart-subtitle">每日熱量與蛋白質 (kcal / g)</div>
+        <div id="svg-macro-trend" class="chart-scroll-wrap"></div>
+        <div class="chart-legend-bar">
+          <span><span class="ratio-dot" style="background:#8FA8BB;"></span>熱量達標</span>
+          <span><span class="ratio-dot" style="background:#DFA2A5;"></span>熱量超標 (&gt;1,400)</span>
+          <span><span class="ratio-dot" style="background:#95BAA5;"></span>蛋白質</span>
+        </div>
       </div>
 
-      <!-- 4. Compact 6-Column History Table -->
+      <!-- 4. Compact 6-Column History Table (Independent Weekly / Monthly Dropdown) -->
       <div class="card">
         <div class="card-head" style="margin-bottom:8px;">
           <div class="card-head-left">
@@ -1477,7 +1584,13 @@
               <p class="card-sub">點任一列可切換至該日檢視</p>
             </div>
           </div>
-          <button type="button" id="btn-copy-weekly" class="btn-mini-outline">📋 複製近7日</button>
+          <div class="card-head-actions">
+            <select id="trend-hist-range" class="range-select" aria-label="切換歷史紀錄範圍">
+              <option value="7">每週</option>
+              <option value="30">每月</option>
+            </select>
+            <button type="button" id="btn-copy-weekly" class="btn-mini-outline">📋 複製近7日</button>
+          </div>
         </div>
         <div class="hist-table-wrap">
           <table class="hist-table">
@@ -1560,6 +1673,9 @@
         selectedMealCat: '🌙 晚餐',
         selectedMealShort: '晚餐',
         editingMetric: null, // 'weight' | 'steps'
+        avgRange: 7,
+        chartRange: 7,
+        histRange: 7,
         dailyLogs: {},
         meals: [],
         fridgeItems: []
@@ -1610,7 +1726,7 @@
       async function sbFetchAll() {
         const base = getSbBase();
         const [logsRes, mealsRes, fridgeRes] = await Promise.all([
-          fetch(`${base}/rest/v1/daily_logs?order=log_date.desc&limit=30`, { headers: getSbHeaders() }),
+          fetch(`${base}/rest/v1/daily_logs?order=log_date.desc&limit=60`, { headers: getSbHeaders() }),
           fetch(`${base}/rest/v1/meals?order=created_at.asc`, { headers: getSbHeaders() }),
           fetch(`${base}/rest/v1/fridge_items?order=in_stock.desc,updated_at.desc`, { headers: getSbHeaders() }).catch(() => null)
         ]);
@@ -2224,81 +2340,165 @@
           </div>`;
         }).join('');
 
-        // Recent 5-Day Averages
-        const recent5W = weightDays.slice(0, 5);
-        const avgWeight = recent5W.length ? (recent5W.reduce((s, x) => s + Number(x.log.weight), 0) / recent5W.length).toFixed(1) : '--';
-        const fullMeal5 = computedList.filter(x => x.totals.kcal >= 800).slice(0, 5);
-        const avgKcal = fullMeal5.length ? Math.round(fullMeal5.reduce((s, x) => s + x.totals.kcal, 0) / fullMeal5.length) : 0;
-        const avgProt = fullMeal5.length ? Math.round(fullMeal5.reduce((s, x) => s + x.totals.p, 0) / fullMeal5.length) : 0;
-        const water5 = computedList.filter(x => (Number(x.log.water_ml) || 0) > 0).slice(0, 5);
-        const avgWater = water5.length ? Math.round(water5.reduce((s, x) => s + Number(x.log.water_ml), 0) / water5.length) : 0;
+        // 2. Period Averages (Uses appState.avgRange independently)
+        const avgN = Number(appState.avgRange) || 7;
+        const recentW = weightDays.slice(0, avgN);
+        const avgWeight = recentW.length ? (recentW.reduce((s, x) => s + Number(x.log.weight), 0) / recentW.length).toFixed(1) : '--';
+        const fullMealDays = computedList.filter(x => x.totals.kcal >= 800).slice(0, avgN);
+        const avgKcal = fullMealDays.length ? Math.round(fullMealDays.reduce((s, x) => s + x.totals.kcal, 0) / fullMealDays.length) : 0;
+        const avgProt = fullMealDays.length ? Math.round(fullMealDays.reduce((s, x) => s + x.totals.p, 0) / fullMealDays.length) : 0;
+        const waterDays = computedList.filter(x => (Number(x.log.water_ml) || 0) > 0).slice(0, avgN);
+        const avgWater = waterDays.length ? Math.round(waterDays.reduce((s, x) => s + Number(x.log.water_ml), 0) / waterDays.length) : 0;
 
         document.getElementById('trend-avg-grid').innerHTML = `
           <div class="kpi-mini">
-            <div class="kpi-mini-top"><span class="kpi-mini-label">⚖️ 均重</span></div>
+            <div class="kpi-mini-top"><span class="kpi-mini-label">⚖️ 均重 (${recentW.length}日)</span></div>
             <div class="kpi-mini-val">${avgWeight} <span>kg</span></div>
             <div><span class="pill pill-sage">目標 61.0</span></div>
           </div>
           <div class="kpi-mini">
-            <div class="kpi-mini-top"><span class="kpi-mini-label">🔥 均熱量</span></div>
+            <div class="kpi-mini-top"><span class="kpi-mini-label">🔥 均熱量 (${fullMealDays.length}日)</span></div>
             <div class="kpi-mini-val">${avgKcal.toLocaleString()} <span>kcal</span></div>
             <div><span class="pill ${avgKcal > 1400 ? 'pill-rose' : 'pill-sage'}">目標 1,400</span></div>
           </div>
           <div class="kpi-mini">
-            <div class="kpi-mini-top"><span class="kpi-mini-label">🥩 均蛋白</span></div>
+            <div class="kpi-mini-top"><span class="kpi-mini-label">🥩 均蛋白 (${fullMealDays.length}日)</span></div>
             <div class="kpi-mini-val">${avgProt} <span>g</span></div>
             <div><span class="pill ${avgProt >= 105 ? 'pill-sage' : 'pill-soft'}">目標 105</span></div>
           </div>
           <div class="kpi-mini">
-            <div class="kpi-mini-top"><span class="kpi-mini-label">💧 均喝水</span></div>
+            <div class="kpi-mini-top"><span class="kpi-mini-label">💧 均喝水 (${waterDays.length}日)</span></div>
             <div class="kpi-mini-val">${avgWater.toLocaleString()} <span>ml</span></div>
             <div><span class="pill pill-blue">目標 2,200</span></div>
           </div>`;
 
-        // Weight Trend SVG (Morandi Slate-Blue + Sage Target)
-        const wPts = weightDays.slice(0, 7).reverse().map(x => ({
-          label: x.log.log_date.slice(5).replace('-', '/'),
-          val: Number(x.log.weight)
-        }));
+        // 3A. Weight Trend SVG (Uses appState.chartRange independently; scrollable X-axis + hover/tap tooltip)
+        const chartN = Number(appState.chartRange) || 7;
+        const wPts = weightDays.slice(0, chartN).reverse().map((x, idx, arr) => {
+          const val = Number(x.log.weight);
+          const prevVal = idx > 0 ? Number(arr[idx - 1].log.weight) : null;
+          return {
+            rawDate: x.log.log_date,
+            label: x.log.log_date.slice(5).replace('-', '/'),
+            val,
+            delta: prevVal !== null ? Math.round((val - prevVal) * 10) / 10 : null
+          };
+        });
+
+        const wContainer = document.getElementById('svg-weight-trend');
         if (wPts.length >= 2) {
           const vals = wPts.map(p => p.val);
           const minV = Math.min(60.8, Math.floor((Math.min(...vals) - 0.4) * 10) / 10);
           const maxV = Math.max(62.4, Math.ceil((Math.max(...vals) + 0.4) * 10) / 10);
-          const svgW = 460, svgH = 188, left = 40, right = 434, top = 24, bottom = 152;
+          const left = 40, rightPad = 24, top = 36, bottom = 154, svgH = 186;
+          const stepPx = 58;
+          const svgW = Math.max(360, left + rightPad + (wPts.length - 1) * stepPx);
+          const right = svgW - rightPad;
           const gx = idx => left + (idx / (wPts.length - 1)) * (right - left);
           const gy = v => bottom - ((v - minV) / (maxV - minV)) * (bottom - top);
 
-          const wSvg = [`<svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="空腹體重趨勢">`];
-          for (let v = Math.ceil(minV * 2) / 2; v <= maxV; v += 0.5) {
+          const wSvg = [`<svg id="weight-svg-el" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="空腹體重趨勢" style="cursor:pointer;">`];
+          wSvg.push(`<defs><linearGradient id="wtAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4E677A" stop-opacity="0.14"/><stop offset="100%" stop-color="#4E677A" stop-opacity="0.01"/></linearGradient></defs>`);
+
+          for (let v = Math.ceil(minV * 2) / 2; v <= maxV + 0.001; v += 0.5) {
             const y = gy(v);
             wSvg.push(`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="#EFEAE1" stroke-width="1" />`);
             wSvg.push(`<text x="${left - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#939AA1">${v.toFixed(1)}</text>`);
           }
           const tY = gy(61.0);
-          wSvg.push(`<line x1="${left}" y1="${tY}" x2="${right}" y2="${tY}" stroke="#638C76" stroke-width="1.5" stroke-dasharray="4,4" />`);
-          wSvg.push(`<text x="${right}" y="${tY + 13}" text-anchor="end" font-size="9.5" font-weight="700" fill="#638C76">1/31 目標 61.0 kg</text>`);
+          wSvg.push(`<line x1="${left}" y1="${tY}" x2="${right}" y2="${tY}" stroke="#83A994" stroke-width="1.4" stroke-dasharray="4,4" />`);
+          wSvg.push(`<text x="${right}" y="${tY + 12}" text-anchor="end" font-size="9" font-weight="700" fill="#638C76">1/31 目標 61.0 kg</text>`);
 
-          const poly = wPts.map((pt, idx) => `${gx(idx).toFixed(1)},${gy(pt.val).toFixed(1)}`).join(' ');
-          wSvg.push(`<polyline fill="none" stroke="#4E677A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />`);
-          wPts.forEach((pt, idx) => {
-            const cx = gx(idx), cy = gy(pt.val);
-            wSvg.push(`<circle cx="${cx}" cy="${cy}" r="4" fill="#4E677A" stroke="#FFFFFF" stroke-width="2" />`);
-            wSvg.push(`<text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2F363B">${pt.val.toFixed(1)}</text>`);
-            wSvg.push(`<text x="${cx}" y="${bottom + 18}" text-anchor="middle" font-size="10" font-weight="600" fill="#939AA1">${pt.label}</text>`);
+          // Soft area + line
+          const coords = wPts.map((pt, idx) => ({ x: gx(idx), y: gy(pt.val), pt }));
+          const polyPts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+          const areaPts = `${coords[0].x.toFixed(1)},${bottom} ${polyPts} ${coords[coords.length - 1].x.toFixed(1)},${bottom}`;
+          wSvg.push(`<polygon points="${areaPts}" fill="url(#wtAreaGrad)" />`);
+          wSvg.push(`<polyline fill="none" stroke="#5A758A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}" />`);
+
+          // Interactive vertical guide line & active halo (hidden until hover/tap)
+          wSvg.push(`<line id="wt-guide" x1="0" y1="${top}" x2="0" y2="${bottom}" stroke="#9BB2C2" stroke-width="1.2" stroke-dasharray="3,3" style="display:none;" />`);
+          wSvg.push(`<circle id="wt-halo" cx="0" cy="0" r="8" fill="rgba(78,103,122,0.18)" style="display:none;" />`);
+
+          coords.forEach((c, idx) => {
+            wSvg.push(`<circle class="wt-dot" data-idx="${idx}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#5A758A" stroke="#FFFFFF" stroke-width="2" />`);
+            wSvg.push(`<text x="${c.x.toFixed(1)}" y="${bottom + 18}" text-anchor="middle" font-size="10" font-weight="600" fill="#939AA1">${c.pt.label}</text>`);
           });
           wSvg.push('</svg>');
-          document.getElementById('svg-weight-trend').innerHTML = wSvg.join('');
+
+          wContainer.innerHTML = `<div class="chart-scroll-inner" style="width:${svgW}px;">
+            <div id="wt-tooltip" class="weight-tooltip"></div>
+            ${wSvg.join('')}
+          </div>`;
+
+          // Scroll to latest (rightmost) automatically
+          requestAnimationFrame(() => { wContainer.scrollLeft = wContainer.scrollWidth; });
+
+          // Interactive hover / slide / tap handler (non-blocking for horizontal scroll)
+          const svgEl = document.getElementById('weight-svg-el');
+          const tooltipEl = document.getElementById('wt-tooltip');
+          const guideEl = document.getElementById('wt-guide');
+          const haloEl = document.getElementById('wt-halo');
+
+          function showWeightAtClientX(clientX) {
+            const rect = svgEl.getBoundingClientRect();
+            const relX = (clientX - rect.left) * (svgW / rect.width);
+            let bestIdx = 0, bestDist = Infinity;
+            coords.forEach((c, i) => {
+              const d = Math.abs(c.x - relX);
+              if (d < bestDist) { bestDist = d; bestIdx = i; }
+            });
+            const c = coords[bestIdx];
+            guideEl.setAttribute('x1', c.x.toFixed(1));
+            guideEl.setAttribute('x2', c.x.toFixed(1));
+            guideEl.style.display = '';
+            haloEl.setAttribute('cx', c.x.toFixed(1));
+            haloEl.setAttribute('cy', c.y.toFixed(1));
+            haloEl.style.display = '';
+
+            let deltaHtml = '<span class="wt-tt-sub">區間首筆紀錄</span>';
+            if (c.pt.delta !== null) {
+              if (c.pt.delta < 0) deltaHtml = `<span class="wt-tt-sub text-sage">比上次 ${c.pt.delta.toFixed(1)} kg</span>`;
+              else if (c.pt.delta > 0) deltaHtml = `<span class="wt-tt-sub text-rose">比上次 +${c.pt.delta.toFixed(1)} kg</span>`;
+              else deltaHtml = `<span class="wt-tt-sub">與上次持平</span>`;
+            }
+            tooltipEl.innerHTML = `<div class="wt-tt-main">${formatShortDate(c.pt.rawDate)} · ${c.pt.val.toFixed(1)} kg</div>${deltaHtml}`;
+            const ttWidth = 138;
+            const leftPos = Math.max(6, Math.min(svgW - ttWidth - 6, c.x - ttWidth / 2));
+            tooltipEl.style.left = leftPos.toFixed(1) + 'px';
+            tooltipEl.classList.add('show');
+          }
+
+          function hideWeightTooltip() {
+            tooltipEl.classList.remove('show');
+            guideEl.style.display = 'none';
+            haloEl.style.display = 'none';
+          }
+
+          svgEl.addEventListener('mousemove', e => showWeightAtClientX(e.clientX));
+          svgEl.addEventListener('click', e => showWeightAtClientX(e.clientX));
+          svgEl.addEventListener('touchstart', e => {
+            if (e.touches && e.touches.length) showWeightAtClientX(e.touches[0].clientX);
+          }, { passive: true });
+          svgEl.addEventListener('touchmove', e => {
+            if (e.touches && e.touches.length) showWeightAtClientX(e.touches[0].clientX);
+          }, { passive: true });
+          svgEl.addEventListener('mouseleave', hideWeightTooltip);
         } else {
-          document.getElementById('svg-weight-trend').innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:24px;font-size:12px;">累積 2 天以上體重紀錄後自動繪製折線圖</p>';
+          wContainer.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:24px;font-size:12px;">累積 2 天以上體重紀錄後自動繪製折線圖</p>';
         }
 
-        // Calories & Protein Grouped Bar SVG (Over 1400 = Rose Pink, Normal = Slate Blue, Protein = Sage Green)
-        const mDays = computedList.filter(x => x.totals.kcal > 0).slice(0, 6).reverse();
+        // 3B. Calories & Protein Bar SVG (Soft Pastel Colors + Horizontally Scrollable)
+        const mDays = computedList.filter(x => x.totals.kcal > 0).slice(0, chartN).reverse();
+        const mContainer = document.getElementById('svg-macro-trend');
         if (mDays.length > 0) {
-          const svgW = 460, svgH = 205, mLeft = 38, mRight = 438, mTop = 24, mBot = 158, mH = mBot - mTop;
+          const mLeft = 38, mRightPad = 20, mTop = 26, mBot = 158, mH = mBot - mTop, svgH = 186;
+          const stepPx = 62;
+          const svgW = Math.max(360, mLeft + mRightPad + mDays.length * stepPx);
+          const mRight = svgW - mRightPad;
           const maxK = Math.max(2000, Math.ceil(Math.max(...mDays.map(d => d.totals.kcal)) / 200) * 200);
           const maxP = 150;
-          const mSvg = [`<svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="每日熱量與蛋白質對照圖">`];
+          const mSvg = [`<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="每日熱量與蛋白質對照圖">`];
 
           [0, 500, 1000, 1500, 2000].forEach(v => {
             if (v > maxK) return;
@@ -2308,41 +2508,42 @@
           });
 
           const capY = mBot - (1400 / maxK) * mH;
-          mSvg.push(`<line x1="${mLeft}" y1="${capY}" x2="${mRight}" y2="${capY}" stroke="#C97A7E" stroke-width="1.4" stroke-dasharray="4,3" />`);
-          mSvg.push(`<text x="${mRight}" y="${capY - 4}" text-anchor="end" font-size="9" font-weight="700" fill="#C97A7E">1,400 kcal</text>`);
+          mSvg.push(`<line x1="${mLeft}" y1="${capY}" x2="${mRight}" y2="${capY}" stroke="#DCA0A3" stroke-width="1.3" stroke-dasharray="4,3" />`);
+          mSvg.push(`<text x="${mRight}" y="${capY - 4}" text-anchor="end" font-size="9" font-weight="700" fill="#B57579">1,400 kcal</text>`);
 
           const step = (mRight - mLeft) / mDays.length;
-          const bw = Math.min(22, step * 0.34);
+          const bw = Math.min(20, step * 0.34);
           mDays.forEach((d, idx) => {
             const cx = mLeft + step * (idx + 0.5);
             const over = d.totals.kcal > 1400;
             const kh = Math.min(mH, (d.totals.kcal / maxK) * mH), ky = mBot - kh;
-            const kc = over ? '#C97A7E' : '#4E677A';
+            const kc = over ? '#DFA2A5' : '#8FA8BB';
+            const kTxtCol = over ? '#B06F73' : '#5E788B';
             mSvg.push(`<rect x="${cx - bw - 1.5}" y="${ky}" width="${bw}" height="${kh}" rx="4" fill="${kc}" />`);
-            mSvg.push(`<text x="${cx - bw / 2 - 1.5}" y="${ky - 4}" text-anchor="middle" font-size="8.8" font-weight="700" fill="${kc}">${d.totals.kcal}</text>`);
+            mSvg.push(`<text x="${cx - bw / 2 - 1.5}" y="${ky - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${kTxtCol}">${d.totals.kcal}</text>`);
 
             const ph = Math.min(mH, (d.totals.p / maxP) * mH), py = mBot - ph;
-            mSvg.push(`<rect x="${cx + 1.5}" y="${py}" width="${bw}" height="${ph}" rx="4" fill="#638C76" />`);
-            mSvg.push(`<text x="${cx + bw / 2 + 1.5}" y="${py - 4}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#638C76">${Math.round(d.totals.p)}g</text>`);
+            mSvg.push(`<rect x="${cx + 1.5}" y="${py}" width="${bw}" height="${ph}" rx="4" fill="#95BAA5" />`);
+            mSvg.push(`<text x="${cx + bw / 2 + 1.5}" y="${py - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5D846E">${Math.round(d.totals.p)}g</text>`);
 
-            mSvg.push(`<text x="${cx}" y="${mBot + 16}" text-anchor="middle" font-size="10" font-weight="600" fill="#939AA1">${d.log.log_date.slice(5).replace('-', '/')}</text>`);
+            mSvg.push(`<text x="${cx}" y="${mBot + 17}" text-anchor="middle" font-size="10" font-weight="600" fill="#939AA1">${d.log.log_date.slice(5).replace('-', '/')}</text>`);
           });
-
-          // Legend
-          mSvg.push(`<rect x="115" y="187" width="9" height="9" rx="2" fill="#4E677A" />`);
-          mSvg.push(`<text x="128" y="195" font-size="9.5" fill="#69727A">熱量達標</text>`);
-          mSvg.push(`<rect x="186" y="187" width="9" height="9" rx="2" fill="#C97A7E" />`);
-          mSvg.push(`<text x="199" y="195" font-size="9.5" fill="#69727A">熱量超標</text>`);
-          mSvg.push(`<rect x="258" y="187" width="9" height="9" rx="2" fill="#638C76" />`);
-          mSvg.push(`<text x="271" y="195" font-size="9.5" fill="#69727A">蛋白質</text>`);
           mSvg.push('</svg>');
-          document.getElementById('svg-macro-trend').innerHTML = mSvg.join('');
+          mContainer.innerHTML = `<div class="chart-scroll-inner" style="width:${svgW}px;">${mSvg.join('')}</div>`;
+          requestAnimationFrame(() => { mContainer.scrollLeft = mContainer.scrollWidth; });
+        } else {
+          mContainer.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:24px;font-size:12px;">尚無飲食紀錄</p>';
         }
 
-        // History Table (6 Compact Columns: 日期, 體重, 熱量, 蛋白, 脂肪, 步數)
+        // 4. History Table (Uses appState.histRange independently)
+        const histN = Number(appState.histRange) || 7;
+        const copyBtn = document.getElementById('btn-copy-weekly');
+        if (copyBtn) copyBtn.textContent = `📋 複製近${histN}日`;
+
         const today = getTodayStr();
+        const histRows = computedList.slice(0, histN);
         const tbody = document.getElementById('trend-table-body');
-        tbody.innerHTML = computedList.map(rec => {
+        tbody.innerHTML = histRows.map(rec => {
           const d = rec.log.log_date;
           const isToday = d === today;
           const hasW = rec.log.weight !== null && rec.log.weight !== '' && !isNaN(Number(rec.log.weight));
@@ -2425,6 +2626,14 @@
             const target = btn.getAttribute('data-tab');
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === target));
+            if (target === 'tab-trend') {
+              requestAnimationFrame(() => {
+                const wC = document.getElementById('svg-weight-trend');
+                const mC = document.getElementById('svg-macro-trend');
+                if (wC) wC.scrollLeft = wC.scrollWidth;
+                if (mC) mC.scrollLeft = mC.scrollWidth;
+              });
+            }
           });
         });
 
@@ -2578,11 +2787,26 @@
           copyText(txt, '💬 已複製今日純文字摘要！');
         });
 
-        // Copy Recent 7 Days for Weekly Review
+        // 3 Independent Dropdown Listeners (Period Avg / Charts / History Table)
+        document.getElementById('trend-avg-range').addEventListener('change', e => {
+          appState.avgRange = Number(e.target.value) || 7;
+          renderTrendTab();
+        });
+        document.getElementById('trend-chart-range').addEventListener('change', e => {
+          appState.chartRange = Number(e.target.value) || 7;
+          renderTrendTab();
+        });
+        document.getElementById('trend-hist-range').addEventListener('change', e => {
+          appState.histRange = Number(e.target.value) || 7;
+          renderTrendTab();
+        });
+
+        // Copy Recent N Days (matches History Table dropdown range)
         document.getElementById('btn-copy-weekly').addEventListener('click', () => {
-          const recentDates = Object.keys(appState.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, 7).reverse();
+          const histN = Number(appState.histRange) || 7;
+          const recentDates = Object.keys(appState.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, histN).reverse();
           if (!recentDates.length) { showToast('⚠️ 目前還沒有歷史紀錄喔！'); return; }
-          const lines = ['【Vivi DIET 🐾 近 7 日減脂紀錄（請幫我做每週一週報分析）】'];
+          const lines = [`【Vivi DIET 🐾 近 ${histN} 日減脂紀錄（請幫我做減脂週報分析）】`];
           recentDates.forEach(d => {
             const rec = getComputedDay(d);
             const wStr = (rec.log.weight !== null && rec.log.weight !== '' && !isNaN(Number(rec.log.weight))) ? Number(rec.log.weight).toFixed(1) + 'kg' : '未量';
@@ -2594,7 +2818,7 @@
           });
           const inStock = appState.fridgeItems.filter(it => it.in_stock).map(it => it.name);
           if (inStock.length) lines.push(`\n🧊 目前冰箱現有食材：${inStock.join('、')}`);
-          copyText(lines.join('\n'), '📋 已複製近 7 日紀錄！');
+          copyText(lines.join('\n'), `📋 已複製近 ${histN} 日紀錄！`);
         });
 
         // Collapsible Fridge Toggle & Add
