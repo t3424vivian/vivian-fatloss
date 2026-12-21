@@ -1,1492 +1,402 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Vivi 個人財務管理</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人財務儀表板 · Vivi Finance</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #FAF6F0;
+      --gold: #C49A45;
+      --gold-dark: #9B762C;
+      --gold-soft: #FAF5EA;
+      --ammo-bg: #F7EED7;
+      --bg: #F8F5EE;
       --card: #FFFFFF;
-      --card-soft: #F5EFE6;
-      --border: #EAE0D5;
-      --text: #3B2F26;
+      --line: #EAE2D3;
+      --ink: #3B2F26;
       --muted: #7A6C60;
-      --brown: #8C6D53;
-      --teal: #2F7A6D;
-      --teal-soft: #E6F3F0;
-      --green: #2E7D5B;
-      --green-soft: #E5F5ED;
-      --amber: #C97A2B;
-      --amber-soft: #FEF3E2;
-      --red: #C64646;
-      --red-soft: #FDECEC;
-      --shadow: 0 4px 14px rgba(59, 47, 38, 0.06);
-      --radius: 16px;
+      --ok: #2F7A6D;
+      --warn: #C97A2B;
+      --danger: #B8544B;
     }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(82px + env(safe-area-inset-bottom));
-      min-height: 100vh;
+      color: var(--ink);
     }
-
-    .app-shell {
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 14px 14px 20px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--teal);
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, #C49A45, #B08635);
       color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 2px 8px rgba(47, 122, 109, 0.25);
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      height: 34px;
-      padding: 0 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .icon-btn:active { transform: scale(0.96); }
-
-    .module-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #EFE7DC;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      gap: 4px;
-    }
-
-    .module-btn {
-      text-decoration: none;
-      text-align: center;
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      transition: all 0.2s;
-    }
-
-    .module-btn.active {
-      background: var(--card);
-      color: var(--teal);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-    }
-
-    .status-banner {
-      background: var(--teal-soft);
-      color: var(--teal);
-      border: 1px solid #C4E2DC;
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 11.5px;
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .card-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--card-soft);
-      color: var(--muted);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: #EFE9E1;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--teal);
-      transition: width 0.4s ease;
-    }
-
-    .progress-fill.warn { background: var(--amber); }
-    .progress-fill.danger { background: var(--red); }
-
-    .budget-item {
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .budget-item:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .budget-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 13px;
-    }
-
-    .budget-cat {
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .status-ok { background: var(--green-soft); color: var(--green); }
-    .status-warn { background: var(--amber-soft); color: var(--amber); }
-    .status-danger { background: var(--red-soft); color: var(--red); }
-
-    .budget-nums {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      margin-top: 5px;
-    }
-
-    .budget-nums strong { color: var(--text); }
-
-    .cat-pills {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .cat-pill {
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .cat-pill.selected {
-      border-color: var(--teal);
-      background: var(--teal-soft);
-      color: var(--teal);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-    }
-
-    .input-field:focus { border-color: var(--teal); }
-
-    .primary-btn {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      background: var(--teal);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .primary-btn:active { transform: scale(0.99); }
-
-    .ammo-card {
-      background: linear-gradient(135deg, #245E54 0%, #2F7A6D 100%);
-      color: #fff;
-      border: none;
-    }
-
-    .ammo-label { font-size: 12px; opacity: 0.88; }
-    .ammo-val { font-size: 26px; font-weight: 800; margin: 4px 0 10px; letter-spacing: 0.5px; }
-    .ammo-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      opacity: 0.9;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .stock-card { border-left: 4px solid var(--teal); }
-    .stock-card.signal-warn { border-left-color: var(--amber); }
-    .stock-card.signal-danger { border-left-color: var(--red); }
-
-    .stock-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
-    }
-
-    .stock-ticker { font-size: 17px; font-weight: 800; }
-    .stock-name { font-size: 12px; color: var(--muted); }
-
-    .stock-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--bg);
-      padding: 10px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .metric-lbl { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .metric-val { font-size: 13.5px; font-weight: 800; }
-    .pos { color: var(--red); }
-    .neg { color: var(--green); }
-
-    .stock-foot {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .alloc-bar {
-      display: flex;
-      height: 12px;
-      border-radius: 999px;
-      overflow: hidden;
-      background: #EFE9E1;
-      margin: 8px 0;
-    }
-
-    .alloc-tw { background: var(--brown); }
-    .alloc-us { background: var(--teal); }
-
-    .alloc-legend {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .accordion-btn {
-      width: 100%;
-      background: none;
-      border: none;
-      padding: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .other-stock-list {
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-      display: none;
-    }
-
-    .other-stock-list.open { display: block; }
-
-    .other-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 12.5px;
-    }
-
-    .other-row:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .kpi-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .kpi-box.wide {
-      grid-column: 1 / -1;
-      background: var(--teal-soft);
-      border-color: #C4E2DC;
-    }
-
-    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .kpi-num { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
-    .kpi-box.wide .kpi-num { font-size: 24px; color: var(--teal); }
-
-    .bank-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 12.5px;
-    }
-    .bank-row:last-child { border-bottom: none; }
-
-    .chart-wrap {
-      position: relative;
-      height: 220px;
-      width: 100%;
-    }
-
-    .snap-row {
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 12.5px;
-    }
-    .snap-row:last-child { border-bottom: none; }
-    .snap-row-top {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .snap-row-sub {
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 6px;
-    }
-
-    .filter-chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .filter-chip.active {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
-    }
-
-    .log-row {
-      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
+      box-shadow: 0 2px 10px rgba(59, 47, 38, 0.12);
     }
-    .log-row:last-child { border-bottom: none; }
-    .log-main { font-size: 13.5px; font-weight: 700; }
-    .log-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .log-amt { font-size: 14px; font-weight: 800; color: var(--text); text-align: right; }
-    .src-tag {
-      display: inline-block;
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--card-soft);
-      color: var(--muted);
-      margin-left: 4px;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      padding-bottom: env(safe-area-inset-bottom);
-      z-index: 50;
-    }
-
-    .bottom-nav-inner {
-      width: 100%;
-      max-width: 500px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-    }
-
-    .nav-item {
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
       border: none;
-      background: none;
-      padding: 9px 4px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s ease;
     }
+    .btn:hover { opacity: 0.9; }
+    .btn-light { background: var(--gold-soft); color: var(--ink); }
+    .btn-primary { background: var(--gold); color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.55); }
 
-    .nav-item .nav-ic { font-size: 18px; }
-    .nav-item.active { color: var(--teal); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
 
-    .tab-view { display: none; }
-    .tab-view.active { display: block; }
-
-    .lock-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .lock-overlay.hidden { display: none; }
-
-    .lock-box {
-      width: 100%;
-      max-width: 320px;
-      text-align: center;
-    }
-
-    .lock-icon { font-size: 38px; margin-bottom: 8px; }
-    .lock-title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
-    .lock-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 20px; }
-
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .pin-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 2px solid var(--brown);
-      background: transparent;
-      transition: all 0.15s;
-    }
-
-    .pin-dot.filled {
-      background: var(--teal);
-      border-color: var(--teal);
-      transform: scale(1.1);
-    }
-
-    .pin-error {
-      color: var(--red);
-      font-size: 12.5px;
-      font-weight: 700;
-      min-height: 20px;
-      margin-bottom: 10px;
-    }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .key-btn {
-      height: 56px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+    .lock-card {
+      max-width: 420px;
+      margin: 48px auto;
       background: var(--card);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-
-    .key-btn:active { background: var(--card-soft); transform: scale(0.96); }
-    .key-btn.ghost { background: transparent; border: none; box-shadow: none; font-size: 14px; color: var(--muted); }
-
-    .back-health-link {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 12.5px;
-      color: var(--brown);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      background: #2C241E;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 200;
-      transition: transform 0.25s ease;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .toast.show { transform: translateX(-50%) translateY(0); }
-
-    .loading-text {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
       text-align: center;
-      padding: 28px 12px;
-      color: var(--muted);
-      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(59, 47, 38, 0.06);
     }
+    .lock-card input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 12px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 4px;
+    }
+
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .seg-group { display: inline-flex; background: var(--gold-soft); padding: 3px; border-radius: 10px; gap: 2px; }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--gold); color: #fff; }
+    select, input[type="number"], input[type="text"] {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi.highlight { background: var(--ammo-bg); border-color: #E5D4A8; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .chart-wrap { position: relative; max-width: 340px; margin: 0 auto; }
+
+    .budget-item { margin-bottom: 12px; }
+    .budget-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bar-bg { height: 9px; background: #ECE7DD; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--gold); border-radius: 999px; }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.over { background: var(--danger); }
+
+    .alert-box {
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .quick-form { display: grid; grid-template-columns: 110px 110px 1fr auto; gap: 8px; }
+    @media (max-width: 680px) { .quick-form { grid-template-columns: 1fr 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-weight: 700; font-size: 12px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; background: var(--gold-soft); color: var(--gold-dark); font-weight: 600; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
-  <!-- PIN 碼鎖畫面 -->
-  <div id="lockOverlay" class="lock-overlay">
-    <div class="lock-box">
-      <div class="lock-icon">🔐</div>
-      <div class="lock-title">個人財務專屬鎖</div>
-      <div class="lock-sub" id="lockSubText">請輸入 4 位數 PIN 碼解鎖</div>
-
-      <div class="pin-dots" id="pinDots">
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-      </div>
-
-      <div class="pin-error" id="pinError"></div>
-
-      <div class="keypad">
-        <button class="key-btn" onclick="pressKey('1')">1</button>
-        <button class="key-btn" onclick="pressKey('2')">2</button>
-        <button class="key-btn" onclick="pressKey('3')">3</button>
-        <button class="key-btn" onclick="pressKey('4')">4</button>
-        <button class="key-btn" onclick="pressKey('5')">5</button>
-        <button class="key-btn" onclick="pressKey('6')">6</button>
-        <button class="key-btn" onclick="pressKey('7')">7</button>
-        <button class="key-btn" onclick="pressKey('8')">8</button>
-        <button class="key-btn" onclick="pressKey('9')">9</button>
-        <button class="key-btn ghost" onclick="clearPin()">清除</button>
-        <button class="key-btn" onclick="pressKey('0')">0</button>
-        <button class="key-btn ghost" onclick="backspacePin()">⌫</button>
-      </div>
-
-      <a href="./index.html" class="back-health-link">← 回到健康減脂儀表板</a>
+  <div class="topbar">
+    <div>
+      <h1>個人財務儀表板</h1>
+      <div id="syncMeta" style="font-size:12px; opacity:0.9;">尚未同步</div>
+    </div>
+    <div class="topbar-actions">
+      <label class="btn btn-outline" style="margin:0;">
+        匯入 CSV
+        <input type="file" id="csvInput" accept=".csv" class="hidden" />
+      </label>
+      <button class="btn btn-light" id="exportBtn">匯出 JSON</button>
+      <button class="btn btn-light" id="refreshBtn">重新整理</button>
     </div>
   </div>
 
-  <!-- Toast 通知 -->
-  <div id="toast" class="toast"></div>
+  <div id="lockScreen" class="lock-card">
+    <h2 style="margin-top:0;">輸入 PIN 解鎖財務總覽</h2>
+    <p style="font-size:13px; color:var(--muted);">預設與 GAS 的 <code>FINANCE_PIN_CODE</code> 一致（0324）</p>
+    <input type="password" id="pinInput" maxlength="8" placeholder="••••" value="0324" />
+    <button class="btn btn-primary" style="width:100%;" id="unlockBtn">解鎖並載入資料</button>
+    <div id="lockErr" style="color:var(--danger); font-size:12px; margin-top:8px;"></div>
+  </div>
 
-  <!-- 主介面 -->
-  <div class="app-shell">
-    <div class="top-bar">
-      <div class="brand">
-        <div class="brand-icon">💰</div>
-        <div>
-          <div class="brand-title">Vivi 財務管理</div>
-          <div class="brand-sub" id="updatedAtText">已載入最新盤點紀錄</div>
+  <div id="dashboard" class="container hidden">
+    <div class="filter-bar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="seg-group" id="granularityGroup">
+          <button class="seg-btn active" data-mode="month">月</button>
+          <button class="seg-btn" data-mode="quarter">季</button>
+          <button class="seg-btn" data-mode="year">年</button>
         </div>
+        <select id="periodSelect"></select>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" onclick="refreshData()">🔄 更新</button>
-        <button class="icon-btn" onclick="lockApp()">🔒 上鎖</button>
+      <div style="font-size:12px; color:var(--muted);">
+        固定支出參考：車貸月扣 NT$16,000（剩餘 NT$304,000）
       </div>
     </div>
 
-    <!-- 一站式雙模組切換列 -->
-    <div class="module-switcher">
-      <a href="./index.html" class="module-btn">❤️ 健康減脂</a>
-      <a href="javascript:void(0)" class="module-btn active">💰 個人財務</a>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">選定區間總支出</div>
+        <div class="kpi-val" id="kpiExpense">NT$0</div>
+        <div class="kpi-sub" id="kpiExpenseSplit">變動 NT$0 · 固定 NT$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">變動預算剩餘</div>
+        <div class="kpi-val" id="kpiRemaining">NT$0</div>
+        <div class="kpi-sub" id="kpiDailyAllowance">可再花提醒：—</div>
+      </div>
+      <div class="kpi highlight">
+        <div class="kpi-label">加碼彈藥庫</div>
+        <div class="kpi-val" id="kpiAmmo">NT$0</div>
+        <div class="kpi-sub" id="kpiStocks">投資市值：NT$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">最新淨值（快照）</div>
+        <div class="kpi-val" id="kpiNetWorth">NT$0</div>
+        <div class="kpi-sub" id="kpiQuarterLabel">依每季資產快照</div>
+      </div>
     </div>
 
-    <div id="statusBanner" class="status-banner">
-      📌 已內建 <strong>2026 Q4 資產快照、10 檔持股與記帳基準</strong>；若已設定 GAS 網址，按「🔄 更新」可同步 Google Sheet 即時報價與新記帳。
-    </div>
-
-    <!-- 分頁 1：預算控管 -->
-    <section id="view-budget" class="tab-view active">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">📊 本月變動預算總覽</div>
-          <span class="card-badge" id="totalBudgetPct">--%</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
-          <div>
-            <span style="font-size:12px; color:var(--muted);">本月剩餘可用</span>
-            <div id="totalBudgetRem" style="font-size:24px; font-weight:800; color:var(--teal);">NT$--</div>
-          </div>
-          <div style="text-align:right; font-size:12px; color:var(--muted);">
-            已用 <strong id="totalBudgetSpent" style="color:var(--text);">--</strong><br />
-            上限 <span id="totalBudgetLimit">--</span>
-          </div>
-        </div>
-        <div class="progress-track">
-          <div id="totalBudgetBar" class="progress-fill" style="width:0%"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🎯 各類別預算進度</div>
-          <span class="card-badge">每月 1 號重置</span>
-        </div>
-        <div id="budgetList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">✏️ 網頁快速記帳</div>
-          <span class="card-badge">即時同步試算表</span>
-        </div>
-        <div class="cat-pills" id="catPills">
-          <div class="cat-pill selected" data-cat="飲食" onclick="selectCat(this)">🍱 飲食</div>
-          <div class="cat-pill" data-cat="寵物" onclick="selectCat(this)">🐱 寵物</div>
-          <div class="cat-pill" data-cat="小寶" onclick="selectCat(this)">👶 小寶</div>
-          <div class="cat-pill" data-cat="日用購物" onclick="selectCat(this)">🛍️ 購物</div>
-        </div>
-        <div class="form-grid">
-          <input type="number" id="expAmount" class="input-field" placeholder="金額 (TWD)" inputmode="numeric" />
-          <input type="text" id="expNote" class="input-field" placeholder="備註（例：午餐、貓砂）" />
-        </div>
-        <button id="submitExpBtn" class="primary-btn" onclick="submitExpense()">送出記帳</button>
-      </div>
-    </section>
-
-    <!-- 分頁 2：投資與加碼訊號 -->
-    <section id="view-invest" class="tab-view">
-      <div class="card ammo-card">
-        <div class="ammo-label">🔫 可用逢低加碼彈藥庫（現金 － 安全水位）</div>
-        <div class="ammo-val" id="ammoVal">NT$--</div>
-        <div class="ammo-meta">
-          <span>目前現金：<strong id="ammoCash">--</strong></span>
-          <span>安全水位：<strong id="ammoSafe">--</strong></span>
-        </div>
-      </div>
-
-      <div id="coreStocksList"></div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🌏 台美股總市值配置</div>
-          <span class="card-badge" id="fxRateBadge">USD/TWD --</span>
-        </div>
-        <div style="font-size:18px; font-weight:800; margin-bottom:4px;" id="stockTotalMv">總市值 NT$--</div>
-        <div class="alloc-bar">
-          <div id="allocTwBar" class="alloc-tw" style="width:92.8%"></div>
-          <div id="allocUsBar" class="alloc-us" style="width:7.2%"></div>
-        </div>
-        <div class="alloc-legend">
-          <span id="allocTwText">🇹🇼 台股 --%</span>
-          <span id="allocUsText">🇺🇸 美股 --%</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <button class="accordion-btn" onclick="toggleOtherStocks()">
-          <div>
-            <div class="card-title">📦 既有庫存（其他 <span id="otherCount">8</span> 檔）</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="otherSummaryText">點此展開查看明細</div>
-          </div>
-          <span id="otherArrow" style="font-size:14px; color:var(--muted);">▼</span>
-        </button>
-        <div id="otherStocksList" class="other-stock-list"></div>
-      </div>
-    </section>
-
-    <!-- 分頁 3：每季資產快照 -->
-    <section id="view-snapshot" class="tab-view">
-      <div class="kpi-grid">
-        <div class="kpi-box wide">
-          <div class="kpi-lbl" id="snapLatestQuarter">2026 Q4 總淨資產（總資產 － 車貸）</div>
-          <div class="kpi-num" id="snapNetWorth">NT$--</div>
-          <div style="font-size:12px; color:var(--teal); margin-top:4px; font-weight:600;" id="snapQoqText">基準期</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">💵 現金活存小計</div>
-          <div class="kpi-num" id="snapCash">NT$--</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">📈 股票投資小計</div>
-          <div class="kpi-num" id="snapInvest">NT$--</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">🚗 車貸剩餘本金</div>
-          <div class="kpi-num" id="snapCarLoan" style="color:var(--red);">NT$--</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">⚖️ 投資佔總資產</div>
-          <div class="kpi-num" id="snapInvRatio">--%</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🏦 2026 Q4 銀行活存明細</div>
-          <span class="card-badge">現金合計 NT$847,000</span>
-        </div>
-        <div id="cashBreakdownList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">📈 每季淨資產成長趨勢</div>
-          <span class="card-badge">每季底更新</span>
-        </div>
+    <div class="main-grid">
+      <div class="panel">
+        <h2>
+          <span>消費類別圓餅圖</span>
+          <span id="pieTotalTag" class="tag">0 筆</span>
+        </h2>
         <div class="chart-wrap">
-          <canvas id="netWorthChart"></canvas>
+          <canvas id="categoryPieChart"></canvas>
+        </div>
+        <div class="alert-box" id="allowanceAlert">
+          💡 切換「月 / 季 / 年」即可檢視各分類佔比與剩餘額度建議。
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🗂️ 歷史季度快照</div>
+      <div class="panel">
+        <h2><span>本月變動預算進度</span></h2>
+        <div id="budgetList"></div>
+        <hr style="border:none; border-top:1px solid var(--line); margin:14px 0;" />
+        <h2 style="margin-bottom:8px;"><span>快速記帳（同步至 GAS）</span></h2>
+        <div class="quick-form">
+          <select id="quickCat">
+            <option value="飲食">飲食</option>
+            <option value="寵物">寵物</option>
+            <option value="小寶">小寶</option>
+            <option value="日用購物">日用購物</option>
+          </select>
+          <input type="number" id="quickAmt" placeholder="金額" min="1" />
+          <input type="text" id="quickNote" placeholder="備註（選填）" />
+          <button class="btn btn-primary" id="quickAddBtn">送出</button>
         </div>
-        <div id="snapshotHistoryList"></div>
+        <div id="quickStatus" style="font-size:12px; color:var(--muted); margin-top:6px;"></div>
       </div>
-    </section>
-
-    <!-- 分頁 4：收支紀錄 -->
-    <section id="view-logs" class="tab-view">
-      <div class="filter-row" id="logFilters">
-        <button class="filter-chip active" onclick="filterLogs('全部', this)">全部</button>
-        <button class="filter-chip" onclick="filterLogs('飲食', this)">🍱 飲食</button>
-        <button class="filter-chip" onclick="filterLogs('寵物', this)">🐱 寵物</button>
-        <button class="filter-chip" onclick="filterLogs('小寶', this)">👶 小寶</button>
-        <button class="filter-chip" onclick="filterLogs('日用購物', this)">🛍️ 日用購物</button>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🧾 近期記帳明細（最新 20 筆）</div>
-        </div>
-        <div id="recentLogsList"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- 底部導覽列 -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <button class="nav-item active" onclick="switchTab('budget', this)">
-        <span class="nav-ic">📊</span>
-        <span>預算控管</span>
-      </button>
-      <button class="nav-item" onclick="switchTab('invest', this)">
-        <span class="nav-ic">📈</span>
-        <span>投資訊號</span>
-      </button>
-      <button class="nav-item" onclick="switchTab('snapshot', this)">
-        <span class="nav-ic">🏦</span>
-        <span>資產快照</span>
-      </button>
-      <button class="nav-item" onclick="switchTab('logs', this)">
-        <span class="nav-ic">🧾</span>
-        <span>收支紀錄</span>
-      </button>
     </div>
-  </nav>
+
+    <div class="panel">
+      <h2>
+        <span>記帳明細（依選定區間篩選）</span>
+        <span id="logCountTag" class="tag">0 筆</span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>類別</th>
+              <th>類型</th>
+              <th>備註</th>
+              <th class="num">金額</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // =========================================================================
-    // 👇【若要連線最新雲端報價與記帳，請貼上你的 GAS 網頁應用程式網址】👇
-    // 格式範例：'https://script.google.com/macros/s/AKfycbxxxx.../exec'
-    // =========================================================================
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_sMUKCT8qFnXt0I7qtUeKF0-65sdWegJ6oxpMMBgJ--MISobR2Mx5SFOwCwOz6jZn/exec';
+    // 若 finance.html 與 Code.gs 部署網址不同，可在此填入完整 GAS Web App URL
+    const GAS_WEB_APP_URL = window.GAS_WEB_APP_URL || 'https://script.google.com/macros/s/AKfycbw_sMUKCT8qFnXt0I7qtUeKF0-65sdWegJ6oxpMMBgJ--MISobR2Mx5SFOwCwOz6jZn/exec';
 
-    let currentPin = '';
-    let enteredPin = '';
-    let selectedCategory = '飲食';
-    let currentLogFilter = '全部';
-    let financeData = null;
-    let nwChartInstance = null;
+    const FIXED_CATEGORIES = new Set(['車貸與交通', '帳單與保險']);
+    const PIE_COLORS = ['#C49A45', '#5E7C78', '#8C6D53', '#D4822A', '#7A9A8E', '#B8544B'];
 
-    const CAT_ICONS = {
-      '飲食': '🍱',
-      '寵物': '🐱',
-      '小寶': '👶',
-      '日用購物': '🛍️'
+    let currentPin = '0324';
+    let currentMode = 'month';
+    let pieChart = null;
+
+    let state = {
+      budgets: [],
+      safetyConfig: { ammo: 0, safetyWaterline: 450000 },
+      stocks: { totalMarketValue: 0, core: [] },
+      snapshots: [],
+      logs: []
     };
 
-    // 已填入你的最新盤點與記帳基準資料
-    const INITIAL_FINANCE_DATA = {
-      status: 'ok',
-      updatedAt: '2026-12-17 盤點基準',
-      budgets: [
-        { category: '飲食', limit: 10500, spent: 260, remaining: 10240, usageRate: 0.0248, status: '正常' },
-        { category: '寵物', limit: 5500, spent: 0, remaining: 5500, usageRate: 0, status: '正常' },
-        { category: '小寶', limit: 10000, spent: 0, remaining: 10000, usageRate: 0, status: '正常' },
-        { category: '日用購物', limit: 6000, spent: 250, remaining: 5750, usageRate: 0.0417, status: '正常' }
-      ],
-      safetyConfig: { safetyWaterline: 450000, currentCash: 847000, ammo: 397000 },
-      cashAccounts: [
-        { name: '台新 Richart（預備金）', amount: 421500 },
-        { name: '兆豐（薪轉／交割）', amount: 210000 },
-        { name: '永豐大戶', amount: 115000 },
-        { name: '其他／外幣', amount: 100500 },
-        { name: '將來銀行', amount: 0 }
-      ],
-      stocks: {
-        fxRate: 33.08,
-        twTotal: 2085315,
-        usTotal: 161380,
-        totalMarketValue: 2246695,
-        core: [
-          { ticker: '0050', name: '元大台灣50', isCore: true, shares: 16462, avgCost: 45.57, currency: 'TWD', price: 89.50, high52: 120.80, drawdown: -0.2591, signal: '紅燈：大跌加碼區', marketValueTwd: 1473349, costTwd: 750173, pnlTwd: 723176, roi: 0.964 },
-          { ticker: 'VOO', name: 'Vanguard S&P 500', isCore: true, shares: 7.62561, avgCost: 699.14, currency: 'USD', price: 639.83, high52: 718.47, drawdown: -0.1095, signal: '紅燈：大跌加碼區', marketValueTwd: 161380, costTwd: 176339, pnlTwd: -14959, roi: -0.085 }
-        ],
-        others: [
-          { ticker: '2887', name: '台新新光金', shares: 5543, price: 30.05, marketValueTwd: 166567, pnlTwd: 70119, roi: 0.727 },
-          { ticker: '00881', name: '國泰台灣科技龍頭', shares: 4000, price: 37.85, marketValueTwd: 151400, pnlTwd: 5920, roi: 0.041 },
-          { ticker: '0056', name: '元大高股息', shares: 2000, price: 45.12, marketValueTwd: 90240, pnlTwd: 25540, roi: 0.395 },
-          { ticker: '006208', name: '富邦台50', shares: 300, price: 201.10, marketValueTwd: 60330, pnlTwd: -5535, roi: -0.084 },
-          { ticker: '2886', name: '兆豐金', shares: 1063, price: 46.20, marketValueTwd: 49111, pnlTwd: 17189, roi: 0.538 },
-          { ticker: '2880', name: '華南金', shares: 1152, price: 38.45, marketValueTwd: 44294, pnlTwd: 24169, roi: 1.201 },
-          { ticker: '2890', name: '永豐金', shares: 1111, price: 35.80, marketValueTwd: 39774, pnlTwd: 26053, roi: 1.899 },
-          { ticker: '2308', name: '台達電', shares: 10, price: 1025.00, marketValueTwd: 10250, pnlTwd: -1760, roi: -0.147 }
-        ]
-      },
-      snapshots: [
-        {
-          quarter: '2026 Q4',
-          cash: 847000,
-          investment: 2246695,
-          totalAssets: 3093695,
-          carLoan: 304000,
-          netWorth: 2789695,
-          qoqChange: null,
-          qoqRate: null,
-          note: '基準期（房貸由老公負擔不列入個人負債；車貸剩 304,000，月扣 16,000 約剩 19 期，預計 2028 Q3 繳清）'
-        }
-      ],
-      recentLogs: [
-        { date: '2026-12-17', category: '飲食', amount: 130, note: '測試午餐', source: 'LINE' },
-        { date: '2026-12-17', category: '日用購物', amount: 250, note: '生活用品', source: '網頁' },
-        { date: '2026-12-17', category: '飲食', amount: 130, note: '午餐', source: 'LINE' }
-      ]
-    };
+    function formatTwd(n) {
+      return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-Hant-TW');
+    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      if (!isGasConfigured()) {
-        document.getElementById('lockSubText').textContent = '輸入 PIN 碼（預設 1234）即可查看盤點紀錄';
+    function toQuarter(dateStr) {
+      const m = Number((dateStr || '').slice(5, 7));
+      const y = (dateStr || '').slice(0, 4);
+      if (!y || !m) return '2026 Q4';
+      return `${y} Q${Math.ceil(m / 3)}`;
+    }
+
+    function getPeriods(mode) {
+      const set = new Set();
+      state.logs.forEach(l => {
+        if (!l.date) return;
+        if (mode === 'month') set.add(l.date.slice(0, 7));
+        else if (mode === 'quarter') set.add(toQuarter(l.date));
+        else set.add(l.date.slice(0, 4));
+      });
+      if (set.size === 0) {
+        return mode === 'month' ? ['2026-12', '2026-11'] : mode === 'quarter' ? ['2026 Q4'] : ['2026'];
       }
-      const savedPin = sessionStorage.getItem('vivi_finance_pin');
-      if (savedPin) {
-        currentPin = savedPin;
-        verifyAndLoad(savedPin, true);
+      return Array.from(set).sort().reverse();
+    }
+
+    function filterLogsByPeriod(mode, period) {
+      return state.logs.filter(l => {
+        if (l.type === '收' || l.type === '收入') return false;
+        if (mode === 'month') return (l.date || '').startsWith(period);
+        if (mode === 'quarter') return toQuarter(l.date) === period;
+        return (l.date || '').startsWith(period);
+      });
+    }
+
+    function renderPeriodSelect() {
+      const sel = document.getElementById('periodSelect');
+      const periods = getPeriods(currentMode);
+      sel.innerHTML = periods.map(p => `<option value="${p}">${p}</option>`).join('');
+      if (currentMode === 'month' && periods.includes('2026-11')) {
+        sel.value = '2026-11';
       }
-    });
-
-    function isGasConfigured() {
-      return typeof GAS_API_URL === 'string' && GAS_API_URL.trim().startsWith('https://script.google.com/');
-    }
-
-    function pressKey(num) {
-      if (enteredPin.length >= 4) return;
-      enteredPin += num;
-      updatePinDots();
-      document.getElementById('pinError').textContent = '';
-      if (enteredPin.length === 4) {
-        verifyAndLoad(enteredPin, false);
-      }
-    }
-
-    function backspacePin() {
-      enteredPin = enteredPin.slice(0, -1);
-      updatePinDots();
-    }
-
-    function clearPin() {
-      enteredPin = '';
-      updatePinDots();
-      document.getElementById('pinError').textContent = '';
-    }
-
-    function updatePinDots() {
-      const dots = document.querySelectorAll('#pinDots .pin-dot');
-      dots.forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
-    }
-
-    function lockApp() {
-      sessionStorage.removeItem('vivi_finance_pin');
-      currentPin = '';
-      enteredPin = '';
-      updatePinDots();
-      document.getElementById('pinError').textContent = '';
-      document.getElementById('lockOverlay').classList.remove('hidden');
-    }
-
-    async function verifyAndLoad(pin, isAuto) {
-      if (!isGasConfigured()) {
-        if (pin !== '1234') {
-          sessionStorage.removeItem('vivi_finance_pin');
-          enteredPin = '';
-          updatePinDots();
-          document.getElementById('pinError').style.color = 'var(--red)';
-          document.getElementById('pinError').textContent = 'PIN 碼錯誤（預設為 1234）';
-          return;
-        }
-        currentPin = pin;
-        sessionStorage.setItem('vivi_finance_pin', pin);
-        document.getElementById('lockOverlay').classList.add('hidden');
-        document.getElementById('statusBanner').style.display = 'block';
-        financeData = JSON.parse(JSON.stringify(INITIAL_FINANCE_DATA));
-        renderAll();
-        return;
-      }
-
-      if (!isAuto) {
-        document.getElementById('pinError').style.color = 'var(--muted)';
-        document.getElementById('pinError').textContent = '驗證中...';
-      }
-
-      try {
-        const url = `${GAS_API_URL.trim()}?module=finance&pin=${encodeURIComponent(pin)}`;
-        const res = await fetch(url);
-        const json = await res.json();
-
-        if (json.status === 'ok') {
-          currentPin = pin;
-          sessionStorage.setItem('vivi_finance_pin', pin);
-          document.getElementById('lockOverlay').classList.add('hidden');
-          document.getElementById('statusBanner').style.display = 'none';
-          financeData = json;
-          renderAll();
-        } else {
-          sessionStorage.removeItem('vivi_finance_pin');
-          enteredPin = '';
-          updatePinDots();
-          document.getElementById('pinError').style.color = 'var(--red)';
-          document.getElementById('pinError').textContent = json.message || 'PIN 碼錯誤，請重試';
-        }
-      } catch (err) {
-        enteredPin = '';
-        updatePinDots();
-        document.getElementById('pinError').style.color = 'var(--red)';
-        document.getElementById('pinError').textContent = '連線失敗，請確認 GAS 網址與權限';
-      }
-    }
-
-    async function refreshData() {
-      if (!currentPin) return;
-      showToast('🔄 正在同步最新試算表資料...');
-      await verifyAndLoad(currentPin, true);
-      showToast('✅ 資料已更新');
-    }
-
-    function fmtMoney(n) {
-      return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
-    }
-
-    function fmtNum(n, digits = 0) {
-      return (Number(n) || 0).toLocaleString('zh-TW', { minimumFractionDigits: digits, maximumFractionDigits: digits });
     }
 
     function renderAll() {
-      if (!financeData) return;
-      document.getElementById('updatedAtText').textContent = '更新於 ' + (financeData.updatedAt || '--');
+      renderPeriodSelect();
+      renderBySelectedPeriod();
       renderBudgets();
-      renderInvestments();
-      renderSnapshots();
-      renderLogs();
     }
 
-    function renderBudgets() {
-      const list = financeData.budgets || [];
-      let totalLimit = 0, totalSpent = 0;
-      list.forEach(b => {
-        totalLimit += Number(b.limit) || 0;
-        totalSpent += Number(b.spent) || 0;
+    function renderBySelectedPeriod() {
+      const period = document.getElementById('periodSelect').value;
+      const rows = filterLogsByPeriod(currentMode, period);
+
+      let totalExpense = 0;
+      let fixedExpense = 0;
+      let varExpense = 0;
+      const catTotals = {};
+
+      rows.forEach(r => {
+        const amt = Number(r.amount) || 0;
+        const cat = r.category || '其他';
+        totalExpense += amt;
+        catTotals[cat] = (catTotals[cat] || 0) + amt;
+        if (FIXED_CATEGORIES.has(cat)) fixedExpense += amt;
+        else varExpense += amt;
       });
-      const totalRem = totalLimit - totalSpent;
-      const totalRate = totalLimit > 0 ? totalSpent / totalLimit : 0;
 
-      document.getElementById('totalBudgetRem').textContent = fmtMoney(totalRem);
-      document.getElementById('totalBudgetRem').style.color = totalRem < 0 ? 'var(--red)' : 'var(--teal)';
-      document.getElementById('totalBudgetSpent').textContent = fmtMoney(totalSpent);
-      document.getElementById('totalBudgetLimit').textContent = fmtMoney(totalLimit);
-      document.getElementById('totalBudgetPct').textContent = `已用 ${Math.round(totalRate * 100)}%`;
+      const budgetLimitSum = state.budgets.reduce((s, b) => s + (Number(b.limit) || 0), 0);
+      const budgetSpentSum = state.budgets.reduce((s, b) => s + (Number(b.spent) || 0), 0);
+      const budgetRemSum = budgetLimitSum - budgetSpentSum;
 
-      const bar = document.getElementById('totalBudgetBar');
-      bar.style.width = Math.min(100, Math.round(totalRate * 100)) + '%';
-      bar.className = 'progress-fill ' + (totalRate > 1 ? 'danger' : (totalRate >= 0.8 ? 'warn' : ''));
+      document.getElementById('kpiExpense').textContent = formatTwd(totalExpense);
+      document.getElementById('kpiExpenseSplit').textContent = `變動 ${formatTwd(varExpense)} · 固定 ${formatTwd(fixedExpense)}`;
+      document.getElementById('kpiRemaining').textContent = formatTwd(budgetRemSum);
 
-      const container = document.getElementById('budgetList');
-      container.innerHTML = list.map(b => {
-        const pct = Math.round((b.usageRate || 0) * 100);
-        const barPct = Math.min(100, Math.max(0, pct));
-        const cls = b.status === '超支' ? 'danger' : (b.status === '接近上限' ? 'warn' : '');
-        const pillCls = b.status === '超支' ? 'status-danger' : (b.status === '接近上限' ? 'status-warn' : 'status-ok');
-        const icon = CAT_ICONS[b.category] || '📌';
-        return `
-          <div class="budget-item">
-            <div class="budget-row-top">
-              <div class="budget-cat">${icon} ${b.category}</div>
-              <span class="status-pill ${pillCls}">${b.status} · ${pct}%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill ${cls}" style="width:${barPct}%"></div>
-            </div>
-            <div class="budget-nums">
-              <span>已用 <strong>${fmtMoney(b.spent)}</strong> / ${fmtMoney(b.limit)}</span>
-              <span>剩餘 <strong style="color:${b.remaining < 0 ? 'var(--red)' : 'var(--teal)'}">${fmtMoney(b.remaining)}</strong></span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const remDays = Math.max(1, daysInMonth - now.getDate() + 1);
+      const dailyCanSpend = Math.max(0, Math.round(budgetRemSum / remDays));
 
-    function renderInvestments() {
-      const safe = financeData.safetyConfig || {};
-      document.getElementById('ammoVal').textContent = fmtMoney(safe.ammo);
-      document.getElementById('ammoCash').textContent = fmtMoney(safe.currentCash);
-      document.getElementById('ammoSafe').textContent = fmtMoney(safe.safetyWaterline);
+      document.getElementById('kpiDailyAllowance').textContent = `月底前日均約 ${formatTwd(dailyCanSpend)}/天`;
+      document.getElementById('kpiAmmo').textContent = formatTwd(state.safetyConfig.ammo);
+      document.getElementById('kpiStocks').textContent = `投資市值：${formatTwd(state.stocks.totalMarketValue)}`;
 
-      const stocks = financeData.stocks || { core: [], others: [] };
-      const coreEl = document.getElementById('coreStocksList');
+      const latestSnap = state.snapshots[state.snapshots.length - 1];
+      document.getElementById('kpiNetWorth').textContent = latestSnap ? formatTwd(latestSnap.netWorth) : 'NT$0';
+      document.getElementById('kpiQuarterLabel').textContent = latestSnap ? `最新快照：${latestSnap.quarter}` : '尚無快照';
 
-      coreEl.innerHTML = (stocks.core || []).map(s => {
-        const ddPct = ((s.drawdown || 0) * 100).toFixed(1);
-        const roiPct = ((s.roi || 0) * 100).toFixed(1);
-        const isDanger = s.drawdown <= -0.10;
-        const isWarn = !isDanger && s.drawdown <= -0.05;
-        const cardCls = isDanger ? 'signal-danger' : (isWarn ? 'signal-warn' : '');
-        const pillCls = isDanger ? 'status-danger' : (isWarn ? 'status-warn' : 'status-ok');
-        const pnlCls = s.pnlTwd >= 0 ? 'pos' : 'neg';
-        const pnlSign = s.pnlTwd >= 0 ? '+' : '';
-        const priceUnit = s.currency === 'USD' ? '$' : 'NT$';
+      document.getElementById('pieTotalTag').textContent = `${rows.length} 筆`;
+      document.getElementById('logCountTag').textContent = `${rows.length} 筆`;
 
-        return `
-          <div class="card stock-card ${cardCls}">
-            <div class="stock-top">
-              <div>
-                <div class="stock-ticker">${s.ticker} <span style="font-size:12px; font-weight:600; color:var(--muted);">(${s.currency})</span></div>
-                <div class="stock-name">${s.name} · 持有 ${fmtNum(s.shares, s.currency === 'USD' ? 3 : 0)} 股</div>
-              </div>
-              <span class="status-pill ${pillCls}">${s.signal}</span>
-            </div>
-            <div class="stock-metrics">
-              <div>
-                <div class="metric-lbl">最新現價</div>
-                <div class="metric-val">${priceUnit}${fmtNum(s.price, 2)}</div>
-              </div>
-              <div>
-                <div class="metric-lbl">距52週高點</div>
-                <div class="metric-val" style="color:${isDanger ? 'var(--red)' : (isWarn ? 'var(--amber)' : 'var(--teal)')}">${ddPct}%</div>
-              </div>
-              <div>
-                <div class="metric-lbl">報酬率</div>
-                <div class="metric-val ${pnlCls}">${pnlSign}${roiPct}%</div>
-              </div>
-            </div>
-            <div class="stock-foot">
-              <span>台幣市值：<strong>${fmtMoney(s.marketValueTwd)}</strong></span>
-              <span class="${pnlCls}">損益 ${pnlSign}${fmtMoney(s.pnlTwd)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const totalMv = stocks.totalMarketValue || 0;
-      const twPct = totalMv > 0 ? (stocks.twTotal / totalMv) * 100 : 0;
-      const usPct = totalMv > 0 ? (stocks.usTotal / totalMv) * 100 : 0;
-      document.getElementById('fxRateBadge').textContent = `USD/TWD ${fmtNum(stocks.fxRate, 2)}`;
-      document.getElementById('stockTotalMv').textContent = `總市值 ${fmtMoney(totalMv)}`;
-      document.getElementById('allocTwBar').style.width = twPct.toFixed(1) + '%';
-      document.getElementById('allocUsBar').style.width = usPct.toFixed(1) + '%';
-      document.getElementById('allocTwText').textContent = `🇹🇼 台股 ${twPct.toFixed(1)}% (${fmtMoney(stocks.twTotal)})`;
-      document.getElementById('allocUsText').textContent = `🇺🇸 美股 ${usPct.toFixed(1)}% (${fmtMoney(stocks.usTotal)})`;
-
-      const others = stocks.others || [];
-      document.getElementById('otherCount').textContent = others.length;
-      const otherMv = others.reduce((acc, s) => acc + (s.marketValueTwd || 0), 0);
-      const otherPnl = others.reduce((acc, s) => acc + (s.pnlTwd || 0), 0);
-      const otherSign = otherPnl >= 0 ? '+' : '';
-      document.getElementById('otherSummaryText').textContent = `合計市值 ${fmtMoney(otherMv)}｜未實現 ${otherSign}${fmtMoney(otherPnl)}`;
-
-      document.getElementById('otherStocksList').innerHTML = others.map(s => {
-        const sign = s.pnlTwd >= 0 ? '+' : '';
-        const cls = s.pnlTwd >= 0 ? 'pos' : 'neg';
-        return `
-          <div class="other-row">
-            <div>
-              <strong>${s.ticker} ${s.name}</strong>
-              <div style="font-size:11px; color:var(--muted);">${fmtNum(s.shares)} 股 · 現價 ${fmtNum(s.price, 2)}</div>
-            </div>
-            <div style="text-align:right;">
-              <strong>${fmtMoney(s.marketValueTwd)}</strong>
-              <div class="${cls}" style="font-size:11.5px; font-weight:700;">${sign}${fmtMoney(s.pnlTwd)} (${sign}${((s.roi || 0) * 100).toFixed(1)}%)</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleOtherStocks() {
-      const el = document.getElementById('otherStocksList');
-      const arrow = document.getElementById('otherArrow');
-      const isOpen = el.classList.toggle('open');
-      arrow.textContent = isOpen ? '▲' : '▼';
-    }
-
-    function renderSnapshots() {
-      const snaps = financeData.snapshots || [];
-      if (snaps.length === 0) return;
-
-      const latest = snaps[snaps.length - 1];
-      const invRatio = latest.totalAssets > 0 ? (latest.investment / latest.totalAssets) * 100 : 0;
-
-      document.getElementById('snapLatestQuarter').textContent = `${latest.quarter} 總淨資產（總資產 － 車貸）`;
-      document.getElementById('snapNetWorth').textContent = fmtMoney(latest.netWorth);
-      document.getElementById('snapCash').textContent = fmtMoney(latest.cash);
-      document.getElementById('snapInvest').textContent = fmtMoney(latest.investment);
-      document.getElementById('snapCarLoan').textContent = fmtMoney(latest.carLoan);
-      document.getElementById('snapInvRatio').textContent = invRatio.toFixed(1) + '%';
-
-      if (latest.qoqChange !== null && latest.qoqChange !== undefined) {
-        const sign = latest.qoqChange >= 0 ? '+' : '';
-        const rateStr = latest.qoqRate !== null ? ` (${sign}${(latest.qoqRate * 100).toFixed(1)}%)` : '';
-        document.getElementById('snapQoqText').textContent = `較上季 ${sign}${fmtMoney(latest.qoqChange)}${rateStr}`;
-      } else {
-        document.getElementById('snapQoqText').textContent = '基準期（下季更新後自動計算季增減）';
-      }
-
-      const cashList = financeData.cashAccounts || INITIAL_FINANCE_DATA.cashAccounts;
-      document.getElementById('cashBreakdownList').innerHTML = cashList.map(c => `
-        <div class="bank-row">
-          <span>${c.name}</span>
-          <strong>${fmtMoney(c.amount)}</strong>
-        </div>
-      `).join('');
-
-      const reversed = [...snaps].reverse();
-      document.getElementById('snapshotHistoryList').innerHTML = reversed.map(s => {
-        const qoq = (s.qoqChange !== null && s.qoqChange !== undefined)
-          ? `較上季 ${s.qoqChange >= 0 ? '+' : ''}${fmtMoney(s.qoqChange)}`
-          : '基準期';
-        return `
-          <div class="snap-row">
-            <div class="snap-row-top">
-              <span>${s.quarter}</span>
-              <span style="color:var(--teal);">淨值 ${fmtMoney(s.netWorth)}</span>
-            </div>
-            <div class="snap-row-sub">
-              <span>現金 ${fmtMoney(s.cash)}</span>
-              <span>投資 ${fmtMoney(s.investment)}</span>
-              <span>車貸 ${fmtMoney(s.carLoan)}</span>
-              <span>${qoq}</span>
-            </div>
-            ${s.note ? `<div style="font-size:11px; color:var(--muted); margin-top:4px;">📝 ${s.note}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      renderNetWorthChart(snaps);
-    }
-
-    function renderNetWorthChart(snaps) {
-      const ctx = document.getElementById('netWorthChart');
-      if (nwChartInstance) nwChartInstance.destroy();
-
-      nwChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: snaps.map(s => s.quarter),
-          datasets: [
-            {
-              label: '總淨資產',
-              data: snaps.map(s => s.netWorth),
-              borderColor: '#2F7A6D',
-              backgroundColor: 'rgba(47, 122, 109, 0.12)',
-              borderWidth: 3,
-              tension: 0.25,
-              fill: true,
-              pointRadius: 4
-            },
-            {
-              label: '投資市值',
-              data: snaps.map(s => s.investment),
-              borderColor: '#8C6D53',
-              borderWidth: 2,
-              borderDash: [4, 4],
-              tension: 0.25,
-              fill: false,
-              pointRadius: 3
-            },
-            {
-              label: '現金活存',
-              data: snaps.map(s => s.cash),
-              borderColor: '#94A3B8',
-              borderWidth: 2,
-              tension: 0.25,
-              fill: false,
-              pointRadius: 3
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
-          },
-          scales: {
-            y: {
-              ticks: {
-                font: { size: 10 },
-                callback: v => (v / 10000).toFixed(0) + '萬'
-              }
-            },
-            x: { ticks: { font: { size: 11 } } }
-          }
-        }
-      });
-    }
-
-    function filterLogs(cat, btnEl) {
-      currentLogFilter = cat;
-      document.querySelectorAll('#logFilters .filter-chip').forEach(c => c.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      renderLogs();
-    }
-
-    function renderLogs() {
-      const logs = (financeData.recentLogs || []).filter(l => currentLogFilter === '全部' || l.category === currentLogFilter);
-      const el = document.getElementById('recentLogsList');
-      if (logs.length === 0) {
-        el.innerHTML = '<div class="loading-text">這個類別目前沒有紀錄</div>';
-        return;
-      }
-      el.innerHTML = logs.map(l => {
-        const icon = CAT_ICONS[l.category] || '📌';
-        return `
-          <div class="log-row">
-            <div>
-              <div class="log-main">${icon} ${l.category} ${l.note ? '· ' + l.note : ''}</div>
-              <div class="log-sub">${l.date} <span class="src-tag">${l.source || '紀錄'}</span></div>
-            </div>
-            <div class="log-amt">-${fmtMoney(l.amount)}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectCat(el) {
-      document.querySelectorAll('#catPills .cat-pill').forEach(p => p.classList.remove('selected'));
-      el.classList.add('selected');
-      selectedCategory = el.dataset.cat;
-    }
-
-    async function submitExpense() {
-      const amtEl = document.getElementById('expAmount');
-      const noteEl = document.getElementById('expNote');
-      const btn = document.getElementById('submitExpBtn');
-      const amount = Number(amtEl.value);
-      const note = noteEl.value.trim();
-
-      if (!amount || amount <= 0) {
-        showToast('⚠️ 請輸入正確金額');
-        amtEl.focus();
-        return;
-      }
-
-      if (!isGasConfigured()) {
-        const b = financeData.budgets.find(x => x.category === selectedCategory);
-        if (b) {
-          b.spent += amount;
-          b.remaining = b.limit - b.spent;
-          b.usageRate = b.spent / b.limit;
-          b.status = b.usageRate > 1 ? '超支' : (b.usageRate >= 0.8 ? '接近上限' : '正常');
-        }
-        financeData.recentLogs.unshift({
-          date: new Date().toISOString().slice(0, 10),
-          category: selectedCategory,
-          amount: amount,
-          note: note || '網頁記帳',
-          source: '本機'
-        });
-        amtEl.value = '';
-        noteEl.value = '';
-        renderAll();
-        showToast(`✅ 已記帳 ${selectedCategory} ${fmtMoney(amount)}`);
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = '寫入試算表中...';
-
-      try {
-        const res = await fetch(GAS_API_URL.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            module: 'finance',
-            action: 'addExpense',
-            pin: currentPin,
-            category: selectedCategory,
-            amount: amount,
-            note: note
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'ok') {
-          amtEl.value = '';
-          noteEl.value = '';
-          const remText = json.budget ? `（剩 ${fmtMoney(json.budget.remaining)}）` : '';
-          showToast(`✅ 已記帳 ${selectedCategory} ${fmtMoney(amount)}${remText}`);
-          await verifyAndLoad(currentPin, true);
-        } else {
-          showToast('⚠️ ' + (json.message || '記帳失敗'));
-        }
-      } catch (err) {
-        showToast('⚠️ 寫入失敗，請檢查網路或 GAS 部署');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '送出記帳';
-      }
-    }
-
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + tabName).classList.add('active');
-      document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-  </script>
-</body>
-</html>
+      const topCats = Object.entries(catTotals).sort((a, b) => b[1] - a
